@@ -1,0 +1,9 @@
+*
+!pyproject.toml
+!uv.lock
+!submittal_review
+!results
+!web
+web/node_modules
+web/dist
+**/__pycache__

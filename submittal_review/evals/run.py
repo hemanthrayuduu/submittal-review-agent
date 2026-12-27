@@ -56,10 +56,12 @@ def table(cases: list[Case], results: list[CaseResult]) -> str:
         ("False approval rate", "false_approval_rate"), ("Outcome accuracy", "outcome_accuracy"),
         ("Official score", "official_score"), ("Finding recall", "finding_recall"),
         ("Finding precision", "finding_precision"), ("Recall, same article", "same_article_recall"),
-        ("Requirement recall", "requirement_recall"), ("Citation accuracy", "citation_accuracy"),
+        ("Requirement recall", "requirement_recall"), ("Evidence on right page", "evidence_on_page"),
     ]  # fmt: skip
     lines = [f"{label:22} {spread(cards, name)}" for label, name in names]
     lines.append(f"{'Cost per review':22} ${whole.cost_per_review or 0:.3f}")
     lines.append(f"{'Seconds per review':22} {whole.seconds_per_review or 0:.0f}")
-    lines.append(f"{'Runs, broken':22} {whole.cases}, {whole.errors}")
+    lines.append(f"{'Runs':22} {whole.cases}")
+    if whole.errors:
+        lines.insert(0, f"INCOMPLETE: {whole.errors} of {whole.cases} runs broke and count as misses. Run it again.")
     return "\n".join([*lines, *(f"  missed  {m}" for m in whole.missed)])

@@ -80,6 +80,11 @@ PRICES = {
 LONG_HAIKU = (0.50, 2.50, 0.05, 0.625)
 
 
+def dearest(usage: Usage) -> float:
+    """A stand-in for a price that is not known. Too high on purpose, so that a cost limit still stops the run."""
+    return max(price(model, usage) for model in PRICES)
+
+
 def price(model: str, usage: Usage) -> float | None:
     rates = PRICES.get(model)
     if rates is None:

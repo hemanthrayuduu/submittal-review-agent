@@ -16,12 +16,12 @@ from submittal_review.evals.metrics import Scorecard, score
 from submittal_review.llm import Recorder
 
 FOLDER = Path(__file__).parents[2] / "gate"
+# The evidence page is not in here: these data sheets have one page each.
 HIGHER_IS_BETTER = (
     "outcome_accuracy",
     "finding_recall",
     "finding_precision",
     "requirement_recall",
-    "citation_accuracy",
 )
 
 
@@ -54,6 +54,8 @@ async def run(settings: Settings, *, record: bool = False, folder: Path = FOLDER
 
 def problems(card: Scorecard, results: list[CaseResult], folder: Path = FOLDER) -> list[str]:
     """Why this change must not go in. Empty when all is well."""
+    if not results:
+        return ["No cases were run, so nothing was checked."]
     found = [f"{r.case_id} did not finish. {r.error}" for r in results if r.error]
     if found:
         return found

@@ -11,6 +11,8 @@ pymupdf.TOOLS.mupdf_display_warnings(False)
 
 PLAIN = pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES  # "fl" as two letters, not one joined sign
 
+STAMP = 60  # words. More than this on a scanned page is its text, read by whoever scanned it
+
 Box = tuple[float, float, float, float]  # x0, y0, x1, y1 as fractions of the page, from the top left
 
 
@@ -94,11 +96,19 @@ class Document:
         return "\n".join(lines)
 
     def is_scanned(self, number: int) -> bool:
-        """A page with almost no text but with a picture or drawing: its words can only be read by eye."""
-        if len(self.text(number).split()) >= 8:
+        """A page whose words can only be read by eye: hardly any text, but a picture or a drawing.
+
+        A stamp or a header printed over a scan does not make it readable, so a picture that fills the page counts
+        even with a line or two of text on it.
+        """
+        words = len(self.text(number).split())
+        if words >= STAMP:
             return False
         page = self.page(number)
-        return bool(page.get_images()) or len(page.get_drawings()) > 50
+        if words < 8:
+            return bool(page.get_images()) or len(page.get_drawings()) > 50
+        shown = [pymupdf.Rect(i["bbox"]) & page.rect for i in page.get_image_info()]
+        return any(abs(area) >= 0.6 * abs(page.rect) for area in shown)
 
     def png(self, number: int, dpi: int = 110, clip: Box | None = None) -> bytes:
         page = self.page(number)

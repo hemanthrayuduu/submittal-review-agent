@@ -29,8 +29,8 @@ from submittal_review.llm import Image, ModelError, Models, Request
 from submittal_review.models import CHECKED_KINDS, Citation, Finding, Kind, Requirement, Status, Verdict
 from submittal_review.prompts import prompt
 from submittal_review.quantities import compare
-from submittal_review.quotes import find_quote
-from submittal_review.spec_book import Clause, SpecBook, normal_number
+from submittal_review.quotes import MINUS, find_quote, plain
+from submittal_review.spec_book import Clause, Section, SpecBook, normal_number
 
 MOST_RETRIES = 2
 CLAUSES_PER_CALL = 40
@@ -64,7 +64,7 @@ class Steps:
     def book(self, state: Review) -> SpecBook:
         path = state["spec_path"]
         if path not in self._books:
-            self._books[path] = SpecBook(self.files(state)["spec"])
+            self._books[path] = SpecBook(self.files(state)["spec"], state.get("spec_transcripts"))
         return self._books[path]
 
     def pages(self, state: Review) -> dict[int, str]:
@@ -87,21 +87,48 @@ class Steps:
         number = state.get("section") or await self._choose_section(book, self.pages(known))
         section = book.find(number)
         if section is None:
-            raise CannotReview(f"The spec has no section {normal_number(number) or number}.")
+            raise CannotReview(self._no_section(state, normal_number(number) or number))
+        spec_transcripts = await self._read_spec_scans(state, section)
+        if spec_transcripts:  # a page read by eye can hold the end of the section, or its next article
+            self._books.pop(state["spec_path"])
+            section = self.book({**state, "spec_transcripts": spec_transcripts}).find(number) or section
         info = {"number": section.number, "title": section.title, "start": section.start, "end": section.end}
         name = f"{section.number} {section.title}"
-        tell(step="intake", state="done", note=f"Section {name}, page {section.start}", section=name)
+        by_eye = f". {len(spec_transcripts)} of its pages are pictures and were read by eye" if spec_transcripts else ""
+        tell(step="intake", state="done", note=f"Section {name}, page {section.start}{by_eye}", section=name)
         unread = [
             n for n in range(1, submittal.page_count + 1) if submittal.is_scanned(n) and str(n) not in transcripts
         ]
         pages = f"{len(unread)} scanned pages from page {unread[0]} on" if unread else ""
         why = f"Only the first {MOST_SCANNED_PAGES} scanned pages of a submittal are read."
         left_out = {"scans": {"clause": "Submittal", "name": pages, "why": why}} if unread else {}
-        return {"section_info": info, "transcripts": transcripts, "not_checked": left_out}
+        return {
+            "section_info": info, "transcripts": transcripts, "spec_transcripts": spec_transcripts,
+            "not_checked": left_out,
+        }  # fmt: skip
+
+    def _no_section(self, state: Review, number: str) -> str:
+        spec = self.files(state)["spec"]
+        pictures = sum(spec.is_scanned(n) for n in range(1, spec.page_count + 1))
+        hint = f" {pictures} of its pages are pictures without text, so it may be there." if pictures else ""
+        return f"The spec has no section {number}.{hint}"
+
+    async def _read_spec_scans(self, state: Review, section: Section) -> dict[str, str]:
+        """A clause on a page nobody can read would silently never be checked, so those pages are read by eye."""
+        spec = self.files(state)["spec"]
+        scanned = [n for n in range(section.start, section.end + 1) if spec.is_scanned(n)]
+        if len(scanned) > MOST_SCANNED_PAGES:
+            raise CannotReview(
+                f"Section {section.number} has {len(scanned)} scanned pages, and at most {MOST_SCANNED_PAGES} can be "
+                "read. Upload a spec with text in it."
+            )
+        return await self._read_pages(spec, scanned)
 
     async def _read_scans(self, doc) -> dict[str, str]:
         scanned = [n for n in range(1, doc.page_count + 1) if doc.is_scanned(n)][:MOST_SCANNED_PAGES]
+        return await self._read_pages(doc, scanned)
 
+    async def _read_pages(self, doc, scanned: list[int]) -> dict[str, str]:
         async def read(n: int) -> str:
             image = Image(doc.png(n, dpi=130), f"{doc.sha256}:{n}:130")
             reply = await self._models.ask(
@@ -213,11 +240,15 @@ class Steps:
     def _task(state: Review, requirement: dict, **more: Any) -> dict:
         """What one checker or critic needs to know."""
         task = {k: state.get(k) for k in ("spec_path", "submittal_path", "drawings_path", "section_info", "product")}
-        task |= {"transcripts": state.get("transcripts"), "drawing_facts": state.get("drawing_facts")}
+        task |= {k: state.get(k) for k in ("transcripts", "spec_transcripts", "drawing_facts")}
+
         # Whether other makers are allowed decides how a different design is judged, so everyone gets to see it.
-        task["makers"] = [
-            f"{r['clause']}: {r['text']}" for r in state["requirements"] if r["kind"] == Kind.MANUFACTURER
-        ]
+        def makers(rows: list[dict]) -> list[str]:
+            return [f"{r['clause']}: {r['text']}" for r in rows if r["kind"] == Kind.MANUFACTURER]
+
+        task["makers"] = makers(state["requirements"])
+        if not task["makers"] and (others := makers(state["listed"])):
+            task["makers"] = ["No maker is named for this product. These were judged to be about other items:", *others]
         previous = (state.get("findings") or {}).get(requirement["id"])
         return task | {"requirement": requirement, "previous": previous} | more
 
@@ -267,7 +298,7 @@ class Steps:
                 problem = f'The quote "{answer.quote}" is not in the submittal. Copy the words exactly as printed.'
         elif answer.status is not Status.CANNOT_VERIFY:
             problem = f"{answer.status} needs a quote from the submittal that proves it."
-        if spec := evidence.cite_spec(files["spec"], need.page, need.text):
+        if spec := evidence.cite_spec(files["spec"], need.page, need.text, task.get("spec_transcripts") or {}):
             citations.append(spec)
         by_numbers = self._numbers(need, answer)
         if by_numbers is not None and answer.status is not Status.CANNOT_VERIFY:
@@ -359,8 +390,11 @@ class Steps:
                 if was_a_claim:
                     lowered.flagged = f"First marked {finding.status}: {finding.reason}"
                 findings[id] = lowered
-            elif verdict.get("verdict") == "unread":
-                findings[id] = finding.model_copy(update={"flagged": verdict["reason"]})
+            elif verdict.get("verdict") == "unread":  # a pass that nobody could confirm is not a pass
+                passed = finding.status in (Status.MET, Status.MET_WITH_NOTE)
+                was = f"{verdict['reason']} First marked {finding.status}."
+                flag = give_up(finding, was) if passed else finding.model_copy(update={"flagged": verdict["reason"]})
+                findings[id] = flag
         for id, reason in retry.items():
             tell(step="settle", state="retry", id=id, reason=reason)
         return {
@@ -499,4 +533,5 @@ def give_up(finding: Finding, why: str) -> Finding:
 
 
 def digits(text: str) -> set[str]:
-    return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?|\.\d+", text)}
+    """The numbers in a text. A minus belongs to its number, so 40 is not found in -40."""
+    return {n.replace(",", "") for n in re.findall(rf"(?:{MINUS})?(?:\d[\d,]*(?:\.\d+)?|\.\d+)", plain(text))}

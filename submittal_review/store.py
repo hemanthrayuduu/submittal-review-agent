@@ -14,7 +14,7 @@ from submittal_review.documents import Document
 
 class Store:
     def __init__(self, pool: AsyncConnectionPool, folder: Path):
-        self._pool, self._folder = pool, folder / "files"
+        self._pool, self._folder = pool, folder.resolve() / "files"
         self._folder.mkdir(parents=True, exist_ok=True)
 
     async def _all(self, sql: str, *values: Any) -> list[dict]:

@@ -6,6 +6,7 @@ from helpers import Script
 
 from submittal_review.config import Settings
 from submittal_review.evals import gate
+from submittal_review.evals.cases import CaseResult
 from submittal_review.evals.metrics import Scorecard
 from submittal_review.prompts import prompt
 
@@ -102,4 +103,9 @@ async def test_the_committed_recording_still_passes():
 def test_an_equal_score_passes(tmp_path):
     card = Scorecard(cases=2, outcome_accuracy=0.5, finding_recall=None)
     gate.save_baseline(card, tmp_path)
-    assert gate.problems(card, [], tmp_path) == []
+    assert gate.problems(card, [CaseResult(case_id="a", setup="graph")], tmp_path) == []
+
+
+def test_a_gate_with_nothing_to_check_does_not_pass(tmp_path):
+    gate.save_baseline(Scorecard(), tmp_path)
+    assert gate.problems(Scorecard(), [], tmp_path) == ["No cases were run, so nothing was checked."]

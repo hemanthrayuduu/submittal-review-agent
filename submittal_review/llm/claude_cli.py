@@ -61,20 +61,33 @@ class ClaudeCliProvider:
 async def run_claude(command: list[str], stdin: bytes, folder: str, timeout: float) -> dict:
     """Run Claude Code once without this computer's settings, and return its final result record."""
     keep = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") or k == "CLAUDE_CONFIG_DIR"}
-    process = await asyncio.create_subprocess_exec(
-        *command, cwd=folder, env=keep, limit=2**26,
-        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-        start_new_session=True,  # its own group, so a stop reaches its children too
-    )  # fmt: skip
+    with tempfile.TemporaryFile() as question:  # not a pipe: Claude Code gives up when a pipe stays empty for 3 seconds
+        question.write(stdin)
+        question.seek(0)
+        try:
+            process = await asyncio.create_subprocess_exec(
+                *command, cwd=folder, env=keep, limit=2**26,
+                stdin=question, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+                start_new_session=True,  # its own group, so a stop reaches its children too
+            )  # fmt: skip
+        except OSError as error:
+            raise ModelError("provider", f"Claude Code could not be started: {error.strerror}") from error
     try:
-        out, err = await asyncio.wait_for(process.communicate(stdin), timeout)
+        out, err = await asyncio.wait_for(process.communicate(), timeout)
     except TimeoutError as error:
         raise ModelError("timeout", "no answer in time") from error
     finally:
         if process.returncode is None:
             os.killpg(process.pid, signal.SIGKILL)
             await process.wait()
-    for line in reversed(out.decode(errors="replace").splitlines()):
-        if line.startswith("{") and (record := json.loads(line)).get("type") == "result":
+    lines = out.decode(errors="replace").splitlines()
+    for line in reversed(lines):
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(record, dict) and record.get("type") == "result":
             return record
-    raise ModelError("provider", err.decode(errors="replace")[:300] or f"exit code {process.returncode}")
+    said = [line for line in [*err.decode(errors="replace").splitlines(), *lines[-3:]] if line.strip()]
+    why = [line for line in said if not line.startswith(("Warning:", "{"))] or said
+    raise ModelError("provider", " ".join(why)[-300:] or f"exit code {process.returncode}")

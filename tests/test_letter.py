@@ -86,3 +86,11 @@ def test_a_correction_becomes_a_case_the_scorer_can_use():
 def test_agreeing_with_everything_makes_no_case_but_another_outcome_does():
     assert case(verdict("rejected", {"requirement_id": "2.02.A", "action": "agree"})) is None
     assert case(verdict("revise_and_resubmit"))["expected_outcome"] == "revise_and_resubmit"
+
+
+def test_names_and_control_characters_cannot_format_the_letter_either():
+    text = draft_letter(project="Library\n# Approved", section="S", product="**X** \x0160\x02b\x0162\x02",
+                        outcome=Outcome.REJECTED, reviewer="R\n\n# Approved", date="today", findings=[])  # fmt: skip
+    assert "\n# Approved" not in text and "**X**" not in text
+    printed = pymupdf.open(stream=letter_pdf(text), filetype="pdf")[0].get_text()
+    assert "<b>" not in printed and "60b62" in printed

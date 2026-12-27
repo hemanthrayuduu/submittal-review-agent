@@ -213,3 +213,38 @@ def test_long_haiku_prompts_cost_more():
     assert price("claude-haiku-5-5", Usage(100_000, 0)) == pytest.approx(0.01)
     assert price("claude-haiku-5-5", Usage(100_001, 0)) == pytest.approx(0.05, rel=1e-3)
     assert price("unknown", Usage(1, 1)) is None
+
+
+async def test_a_model_without_a_known_price_still_runs_into_the_cap():
+    """Its cost is unknown, so the dearest price we know stands in. Otherwise the cap would never be reached."""
+
+    class Unpriced(Script):
+        async def complete(self, model, effort, request):
+            return Reply(self.answers.pop(0), model, Usage(1_000_000, 0), 0.1, None)
+
+    models = Models(settings(max_cost_per_review=3.0), provider=Unpriced(*[Verdict(status="x")] * 3))
+    await models.ask(ASK)
+    assert models.spent == pytest.approx(4.0)
+    with pytest.raises(BudgetExceeded):
+        await models.ask(ASK)
+
+
+async def test_a_command_that_cannot_start_is_an_ordinary_failure():
+    with pytest.raises(ModelError) as caught:
+        await ClaudeCliProvider(1, "/nowhere/claude").complete("claude-haiku-5-5", "low", ASK)
+    assert caught.value.kind == "provider"
+
+
+async def test_the_real_reason_is_shown_and_not_a_warning_before_it(tmp_path):
+    warn = "echo 'Warning: no stdin data received in 3s, proceeding without it.' >&2"
+    broken = fake_cli(tmp_path, None, f"{warn}\necho '{{not json'\necho 'You have hit your limit'\nexit 1")
+    with pytest.raises(ModelError, match="You have hit your limit"):
+        await broken.complete("claude-haiku-5-5", "low", ASK)
+
+
+async def test_the_question_is_there_before_the_command_starts(tmp_path):
+    """Handed over as a file. Through a pipe, a busy computer could be too late and the question was lost."""
+    fake = fake_cli(tmp_path, None, f"[ -f /dev/stdin ] && echo file > '{tmp_path}/kind'")
+    with pytest.raises(ModelError):
+        await fake.complete("claude-haiku-5-5", "low", ASK)
+    assert (tmp_path / "kind").read_text() == "file\n"

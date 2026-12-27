@@ -9,7 +9,7 @@ def fake_claude(tmp_path, record: dict) -> str:
     script = tmp_path / "claude"
     script.write_text(
         f"#!/bin/sh\ncat > '{tmp_path}/prompt'\nls -R . > '{tmp_path}/files'\ncat spec.txt > '{tmp_path}/spec'\n"
-        f"echo '{json.dumps(record)}'\n"
+        f"echo \"$@\" > '{tmp_path}/flags'\necho '{json.dumps(record)}'\n"
     )
     script.chmod(0o755)
     return str(script)
@@ -32,6 +32,8 @@ async def test_the_agent_gets_the_documents_and_its_answer_is_read(make_pdf, tmp
         ("2.3.F", Status.NOT_MET, False), ("2.3.H", Status.CANNOT_VERIFY, True),
     ]  # fmt: skip
     assert "Section 09 51 13" in (tmp_path / "prompt").read_text()
+    flags = (tmp_path / "flags").read_text()
+    assert "--permission-mode dontAsk" in flags and "--allowedTools" not in flags  # those may read any file at all
     assert "page-01.png" in (tmp_path / "files").read_text()
     assert "===== PAGE 2 =====\npage two" in (tmp_path / "spec").read_text()
 

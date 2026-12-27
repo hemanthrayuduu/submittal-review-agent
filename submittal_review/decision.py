@@ -30,4 +30,8 @@ def decide(findings: list[Finding], *, wrong_document: str = "") -> Decision:
     if noted := clauses(Status.MET_WITH_NOTE):
         rule = "Requirements are met, with conditions to note."
         return Decision(outcome=Outcome.APPROVED_AS_NOTED, rule=rule, because=noted)
+    if gaps := clauses(Status.CANNOT_VERIFY):
+        points = "1 smaller point" if len(gaps) == 1 else f"{len(gaps)} smaller points"
+        rule = f"No requirement fails. {points} could not be confirmed from this submittal."
+        return Decision(outcome=Outcome.APPROVED, rule=rule)
     return Decision(outcome=Outcome.APPROVED, rule="Every checked requirement is met with evidence.")

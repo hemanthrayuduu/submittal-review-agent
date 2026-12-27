@@ -59,15 +59,15 @@ def best_pages(pages: dict[int, str], wanted: str, room: int = WHOLE) -> list[in
     return chosen
 
 
-def locate(doc: Document, page: int, quote: str, transcripts: dict[str, str]) -> int | None:
-    """The page that really carries the quote: the one named, or else the first that does."""
+def locate(doc: Document, page: int, quote: str, transcripts: dict[str, str], *, only: bool = False) -> int | None:
+    """The page that really carries the quote: the one named, or else, unless `only`, the first that does."""
 
     def here(n: int) -> bool:
         if str(n) in transcripts:
             return quote_in_text(transcripts[str(n)], quote)
         return bool(find_quote(doc, n, quote))
 
-    order = [page, *(n for n in range(1, doc.page_count + 1) if n != page)]
+    order = [page] if only else [page, *(n for n in range(1, doc.page_count + 1) if n != page)]
     return next((n for n in order if 1 <= n <= doc.page_count and here(n)), None)
 
 
@@ -76,11 +76,11 @@ def boxes(doc: Document, citation: Citation) -> list[Box]:
     return find_quote(doc, citation.page, citation.quote)
 
 
-def cite_spec(doc: Document, page: int, text: str) -> Citation | None:
+def cite_spec(doc: Document, page: int, text: str, transcripts: dict[str, str]) -> Citation | None:
     """The start of the clause as printed. A clause can run over a page end, so it is cut until it is found."""
     words = text.split()
     for length in (40, 25, 15, 8, 5, 3):
         quote = " ".join(words[:length])
-        if len(words) >= length // 2 and find_quote(doc, page, quote):
+        if len(words) >= length // 2 and locate(doc, page, quote, transcripts, only=True):
             return Citation(doc="spec", page=page, quote=quote)
     return None

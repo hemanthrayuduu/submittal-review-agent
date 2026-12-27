@@ -19,9 +19,10 @@ async def test_a_run_continues_where_it_broke(tmp_path):
 
     first = await run_set(CASES, runner, tmp_path, say=lambda _: None)
     assert [bool(r.error) for r in first] == [False, True]
-    assert "Runs, broken           2, 1" in table(CASES, first)
+    assert "INCOMPLETE: 1 of 2 runs broke" in table(CASES, first)
+    assert "Outcome accuracy       50.0%" in table(CASES, first)
     second = await run_set(CASES, runner, tmp_path, say=lambda _: None)
     assert asked == ["a", "b", "b"]
     assert not any(r.error for r in second)
-    assert "Outcome accuracy       100.0%" in table(CASES, second)
+    assert "Outcome accuracy       100.0%" in table(CASES, second) and "INCOMPLETE" not in table(CASES, second)
     assert (tmp_path / "summary.json").exists()

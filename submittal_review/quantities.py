@@ -45,6 +45,8 @@ _LABELS = {"nrc", "cac", "stc", "cri", "lr", "sri", "r", "u", "shgc", "pg", "dp"
 
 _NUMBER = r"\d+(?:\s*-\s*|\s+)\d+/\d+|\d+/\d+|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d*\.\d+|\d+"
 _UNIT = "|".join(re.escape(u) for u in sorted(_NAMES, key=len, reverse=True))
+# A bound such as <5 is not a value, and a minus is easily lost on the way. Code stays out of both.
+_NOT_PLAIN = re.compile(r"[<>\u2264\u2265\u00b1~]|(?<![^\s(])[-\u2212\u2013](?=\.?\d)")
 _VALUE = re.compile(rf"(?P<number>{_NUMBER})\s*(?P<unit>(?:{_UNIT})(?![a-z0-9]))?", re.I)
 
 
@@ -90,7 +92,7 @@ def _gauge(text: str) -> float | None:
 def _read(text: str) -> tuple[pint.Quantity, pint.Quantity] | None:
     """One value as (x, x), a range as (low, high). None for anything else, including leftover words."""
     found = list(_VALUE.finditer(text))
-    if len(found) not in (1, 2):
+    if len(found) not in (1, 2) or _NOT_PLAIN.search(text):
         return None
     rest = _VALUE.sub(" ", text).lower()
     words = re.findall(r"[a-z]+", rest)

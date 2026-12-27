@@ -29,6 +29,7 @@ class Review(TypedDict, total=False):
     section_info: dict[str, Any]  # number, title, first and last page
     product: dict[str, Any]  # what was submitted: the Claims answer
     transcripts: dict[str, str]  # text of scanned submittal pages, by page number
+    spec_transcripts: dict[str, str]  # the same for scanned pages inside the spec section
     listed: list[dict[str, Any]]  # every product requirement in the section
     requirements: list[dict[str, Any]]  # the ones that apply to this product
     not_checked: Annotated[dict[str, dict[str, str]], merge]  # clause and why, for everything left out

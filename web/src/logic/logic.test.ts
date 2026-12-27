@@ -145,7 +145,7 @@ describe("eval numbers", () => {
   const card = (o: Partial<Scorecard>): Scorecard => ({
     cases: 5, errors: 0, false_approvals: 0, bad_products: 2, false_approval_rate: null, outcome_accuracy: null,
     finding_recall: null, finding_precision: null, same_article_recall: null, requirement_recall: null,
-    citation_accuracy: null, official_score: null, cost_per_review: null, seconds_per_review: null, missed: [], ...o,
+    evidence_on_page: null, official_score: null, cost_per_review: null, seconds_per_review: null, missed: [], ...o,
   });
   const run = (repeats: Scorecard[]): EvalRun => ({ name: "r", set: "gate", setup: "x", written: "", overall: card({}), repeats });
   it("never turns not measured into zero in the spread", () => {

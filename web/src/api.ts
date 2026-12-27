@@ -107,7 +107,7 @@ export interface Scorecard {
   finding_precision: number | null;
   same_article_recall: number | null;
   requirement_recall: number | null;
-  citation_accuracy: number | null;
+  evidence_on_page: number | null; // of the problems found, how many cite the page the label names
   official_score: number | null;
   cost_per_review: number | null;
   seconds_per_review: number | null;

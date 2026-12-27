@@ -78,7 +78,8 @@ beside recall, because the benchmark does not punish false alarms and a reviewer
   "can't verify".
 - **It checks one product against one spec section.** Requirements in Division 01, addenda and other sections are not
   read, and neither are samples, test reports or anything that is not in the submitted PDF.
-- **Scanned pages** are read from their image, 20 pages at most. Pages past that are named as not read.
+- **Scanned pages** are read from their image, 20 at most. In a submittal, pages past that are named as not read. A spec
+  section with more is refused, because a clause nobody read would go missing without a word.
 - **One person at a time.** Opening a very large spec takes a few seconds, and the server does nothing else meanwhile.
 - **OpenAI models** can be chosen in the settings, but that path has only been tested against a stand-in, never live.
 

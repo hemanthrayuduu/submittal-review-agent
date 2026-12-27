@@ -81,7 +81,8 @@ async def run(case: Case, model: str, effort: str, *, repeat: int = 1, timeout: 
         prepare(case, Path(folder))
         call = [
             command, "-p", "--model", model, "--effort", effort, "--no-session-persistence", "--output-format", "json",
-            "--tools", "Read,Grep,Glob", "--allowedTools", "Read,Grep,Glob", "--strict-mcp-config",
+            "--tools", "Read,Grep,Glob", "--permission-mode", "dontAsk",  # it can read its own folder and nothing else
+            "--strict-mcp-config",
             "--setting-sources", "", "--disable-slash-commands", "--max-budget-usd", str(max_cost),
             "--json-schema", AgentAnswerSchema,
         ]  # fmt: skip

@@ -62,7 +62,7 @@ def product(request, **changes):
 
 def met(quote, page=1, status="MET", comparison=None, expected=True, reason="because"):
     return {"status": status, "reason": reason, "quote": quote, "page": page, "comparison": comparison,
-            "expected_on_data_sheet": expected}  # fmt: skip
+            "worth_sending_back": expected}  # fmt: skip
 
 
 GOOD = {
@@ -90,7 +90,7 @@ def script(answers=None, critique=None, **steps):
     return Script(**{
         "requirements": label, "claims": product, "check": check,
         "scope": lambda r: {"not_this_product": [{"id": "2.03.A", "about": "faucets"}]},
-        "critique": critique or (lambda r: {"verdict": "keep", "reason": ""}),
+        "critique": critique or (lambda r: {"verdict": "keep", "reason": "", "worth_sending_back": False}),
     } | steps)  # fmt: skip
 
 
@@ -146,6 +146,22 @@ def test_a_line_that_only_introduces_others_is_not_checked_by_itself():
     assert [r.id for r in listed] == ["2.1.A.1", "2.1.B"]
 
 
+def test_a_list_of_makers_is_one_requirement_whatever_the_model_calls_it():
+    def clause(id, text, context=""):
+        return Clause(id=id, clause=id, text=text, page=1, part=2, context=context)
+
+    clauses = [
+        clause("2.1.A", "The following companies are approved:"), clause("2.1.A.1", "Northlight"),
+        clause("2.1.A.2", "Harbor Glazing"), clause("2.1.B", "Substitutions will be considered."),
+    ]  # fmt: skip
+    kinds = {"2.1.A": "heading"}
+    labels = {c.id: Label(id=c.id, kind=kinds.get(c.id, "manufacturer"), name="n", value="", measurable=True)
+              for c in clauses}  # fmt: skip
+    listed, _ = sort_clauses(clauses, labels)
+    assert [(r.id, r.kind) for r in listed] == [("2.1.A", "manufacturer"), ("2.1.B", "manufacturer")]
+    assert "2. Harbor Glazing" in listed[0].text
+
+
 async def test_a_quote_that_is_not_there_is_sent_back_and_then_no_longer_believed(review):
     fake = script({"2.02.B": met("Design pressure 80 psf")})
     state = await review.run(fake)
@@ -188,7 +204,11 @@ async def test_numbers_the_model_made_up_are_not_compared(review):
 async def test_the_second_reader_can_send_a_finding_back_or_take_it_down(review):
     def critique(request):
         verdicts = {"1.01.A": "retry", "2.01.A": "downgrade"}
-        return {"verdict": verdicts.get(clause_of(request), "keep"), "reason": "The quote is about another model."}
+        return {
+            "verdict": verdicts.get(clause_of(request), "keep"),
+            "reason": "The quote is about another model.",
+            "worth_sending_back": True,
+        }
 
     fake = script(critique=critique)
     await review.run(fake)
@@ -200,14 +220,28 @@ async def test_the_second_reader_can_send_a_finding_back_or_take_it_down(review)
 
 async def test_an_unproven_failure_still_holds_up_approval(review):
     fail = met("Warranty 10 years", status="NOT_MET", expected=False)
-    fake = script({"1.01.A": fail}, critique=lambda r: {"verdict": "downgrade", "reason": "Not settled."})
+    fake = script(
+        {"1.01.A": fail},
+        critique=lambda r: {"verdict": "downgrade", "reason": "Not settled.", "worth_sending_back": False},
+    )
     state = await review.run(fake)
     assert review.finding("1.01.A").critical and state["decision"]["outcome"] == "revise_and_resubmit"
 
 
-async def test_met_with_note_is_only_for_makers(review):
-    await review.run(script({"2.02.B": GOOD["2.02.B"] | {"status": "MET_WITH_NOTE"}}))
-    assert review.finding("2.02.B").status == "CANNOT_VERIFY"
+async def test_a_different_design_is_noted_but_arithmetic_still_rules(review):
+    alloy = met("Northlight Series 40 Window", status="MET_WITH_NOTE")
+    numbers = {"required": "50 psf", "rule": "min", "submitted": "55 psf"}
+    worse = met("Air infiltration 0.10 cfm/sf", status="MET_WITH_NOTE", comparison=numbers | {
+        "required": "0.30 cfm/sf", "submitted": "0.10 cfm/sf"})  # fmt: skip
+    state = await review.run(script({"2.02.C": alloy, "2.02.A": worse}))
+    assert state["decision"]["outcome"] == "revise_and_resubmit"  # 0.10 is not at least 0.30, so it is no mere note
+    assert review.finding("2.02.C").status == "MET_WITH_NOTE"
+
+
+async def test_the_product_named_by_the_sender_reaches_the_first_reader(review):
+    fake = script()
+    await review.run(fake, stated_product="Northlight Series 40")
+    assert any("The sender calls it: Northlight Series 40" in r.prompt for r in fake.asked if r.role == "claims")
 
 
 async def test_without_the_critic_only_code_checks_answers(review):

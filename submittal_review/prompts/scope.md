@@ -3,7 +3,8 @@ section. List the ids of the requirements that are about a different product or 
 nobody checks them against this data sheet.
 
 Examples: faucet clauses when the submittal is a lavatory. Insulation clauses when it is a roof membrane. Tile type 2
-clauses when it was submitted as type 1.
+clauses when it was submitted as type 1. Carriers, tanks, controls and other items that are bought and submitted
+separately from this product.
 
 Keep a requirement (do not list it) when it covers the submitted product, when it covers all products of the section, or
 when you are not sure. When a section describes several types of the same product, and the submittal does not say which

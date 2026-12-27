@@ -39,9 +39,9 @@ def yes_to_everything() -> Script:
         scope=lambda r: {"not_this_product": []},
         check=lambda r: {
             "status": "MET", "reason": "Looks fine.", "quote": "FloorScore certified", "page": 1, "comparison": None,
-            "expected_on_data_sheet": True,
+            "worth_sending_back": True,
         },
-        critique=lambda r: {"verdict": "keep", "reason": ""},
+        critique=lambda r: {"verdict": "keep", "reason": "", "worth_sending_back": False},
     )  # fmt: skip
 
 

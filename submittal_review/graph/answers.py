@@ -73,9 +73,10 @@ class Checked(Answer):
     quote: str
     page: int | None
     comparison: Comparison | None
-    expected_on_data_sheet: bool
+    worth_sending_back: bool
 
 
 class Critique(Answer):
     verdict: Literal["keep", "retry", "downgrade"]
     reason: str
+    worth_sending_back: bool

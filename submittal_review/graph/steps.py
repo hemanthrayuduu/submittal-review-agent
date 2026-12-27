@@ -36,6 +36,8 @@ MOST_RETRIES = 2
 CLAUSES_PER_CALL = 40
 MOST_SCANNED_PAGES = 20
 PICTURES = 3  # first pages shown as pictures, because a marked model is often only a drawn box or a tick
+MAKER_NAME = 15  # words. Longer than this is a condition of its own
+MAKERS = re.compile(r"manufactur|basis.of.design|products? by|compan(y|ies)", re.I)
 NO_ANSWER = {"refusal", "cut_off", "schema"}  # this one question failed. Anything else is an outage and stops the run
 
 WHY_NOT_CHECKED = {
@@ -147,7 +149,8 @@ class Steps:
             Image(doc.png(n, dpi=90), f"{doc.sha256}:{n}:90") for n in range(1, min(doc.page_count, PICTURES) + 1)
         )
         text = evidence.as_text(self.pages(state))[:60_000]
-        ask = f"The submittal has {doc.page_count} pages. The first ones are also shown as pictures.\n\n{text}"
+        called = f"The sender calls it: {name}\n" if (name := state.get("stated_product")) else ""
+        ask = f"{called}The submittal has {doc.page_count} pages. The first ones are also shown as pictures.\n\n{text}"
         reply = await self._models.ask(Request("claims", prompt("claims"), ask, Product, images=images))
         product = reply.value
         tell(step="claims", state="done", note=f"{product.manufacturer} {product.product} ({product.document_name})")
@@ -256,11 +259,9 @@ class Steps:
             problem = f"{answer.status} needs a quote from the submittal that proves it."
         if spec := evidence.cite_spec(files["spec"], need.page, need.text):
             citations.append(spec)
-        if answer.status is Status.MET_WITH_NOTE and need.kind is not Kind.MANUFACTURER:
-            problem = problem or "MET_WITH_NOTE is only for manufacturer requirements. Choose another status."
         by_numbers = self._numbers(need, answer)
-        if by_numbers is not None and answer.status in (Status.MET, Status.NOT_MET):
-            if by_numbers is not (answer.status is Status.MET):
+        if by_numbers is not None and answer.status is not Status.CANNOT_VERIFY:
+            if by_numbers is not (answer.status is not Status.NOT_MET):
                 c = answer.comparison
                 verb = "satisfies" if by_numbers else "does not satisfy"
                 problem = problem or (
@@ -268,10 +269,10 @@ class Steps:
                 )
         finding = Finding(
             requirement_id=need.id, clause=need.clause, name=need.name, kind=need.kind, status=answer.status,
-            expected=answer.expected_on_data_sheet, reason=answer.reason, citations=citations, attempts=attempt,
+            reason=answer.reason, citations=citations, attempts=attempt,
             by_numbers=by_numbers is not None and not problem,
+            critical=answer.status is Status.CANNOT_VERIFY and need.measurable and answer.worth_sending_back,
         )  # fmt: skip
-        finding.critical = is_critical(finding, need)
         return finding, problem
 
     @staticmethod
@@ -314,7 +315,7 @@ class Steps:
             reply = await self._models.ask(
                 Request("critique", prompt("critique"), ask, Critique, shared=self._shared(task, need))
             )
-            verdict = {"verdict": reply.value.verdict, "reason": reply.value.reason}
+            verdict = reply.value.model_dump()
         except ModelError as error:
             if error.kind not in NO_ANSWER:
                 raise
@@ -344,7 +345,9 @@ class Steps:
                 was_a_claim = finding.status is not Status.CANNOT_VERIFY
                 lowered = finding.model_copy(update={"status": Status.CANNOT_VERIFY, "reason": verdict["reason"]})
                 # A failure that turned out unproven must still hold up approval.
-                lowered.critical = finding.status is Status.NOT_MET or is_critical(lowered, needs[id])
+                lowered.critical = finding.status is Status.NOT_MET or (
+                    needs[id].measurable and verdict["worth_sending_back"]
+                )
                 if was_a_claim:
                     lowered.flagged = f"First marked {finding.status}: {finding.reason}"
                 findings[id] = lowered
@@ -384,28 +387,23 @@ def tell(**event: Any) -> None:
 
 def sort_clauses(clauses: list[Clause], labels: dict[str, Label]) -> tuple[list[Requirement], dict[str, dict]]:
     """Requirements to check, and the rest with the reason. A list item joins the clause it belongs to."""
+    kinds = _kinds(clauses, labels)
     listed: dict[str, Requirement] = {}
     left_out: dict[str, dict] = {}
-    latest: dict[str, str] = {}  # clause number to id of the most recent clause that used it
+    latest: dict[str, str] = {}  # clause number to id of the requirement that now holds its text
     for c in clauses:
-        label = labels.get(c.id)
-        parent = latest.get(c.clause.rpartition(".")[0])
+        label, kind = labels.get(c.id), kinds[c.id]
+        parent = latest.get(_above(c.clause))
         latest[c.clause] = c.id
-        kind = label.kind if label else "performance"
-        if kind == "part_of_parent":
-            if parent in listed:
-                listed[parent].text += f"\n{c.clause.rpartition('.')[2]}. {c.text}"
-                listed[parent].measurable |= label.measurable
-                latest[c.clause] = parent
-                continue
-            kind = "manufacturer" if re.search(r"manufactur|basis of design", c.context, re.I) else "material"
-        below = [k for k in clauses if k.clause.startswith(f"{c.clause}.")]
-        joined = any(k.id in labels and labels[k.id].kind == "part_of_parent" for k in below)
-        if joined and kind == "heading":
-            names = re.search(r"manufactur|basis of design|products? by", c.text, re.I)
-            kind = "manufacturer" if names else "material"
-        elif kind == "heading" or below and not joined and c.text.rstrip().endswith(":"):
-            continue  # it only introduces the clauses below, and those are judged one by one
+        if kind == "part_of_parent" and parent in listed:
+            listed[parent].text += f"\n{c.clause.rpartition('.')[2]}. {c.text}"
+            listed[parent].measurable |= label.measurable
+            latest[c.clause] = parent
+            continue
+        if kind == "part_of_parent":  # nothing above it was kept, so it has to stand by itself
+            kind = "manufacturer" if MAKERS.search(c.context) else "material"
+        if kind == "heading":
+            continue
         name = label.name if label else " ".join(c.text.split()[:5])
         if Kind(kind) not in CHECKED_KINDS:
             left_out[c.id] = {"clause": c.clause, "name": name, "why": WHY_NOT_CHECKED[Kind(kind)]}
@@ -415,6 +413,30 @@ def sort_clauses(clauses: list[Clause], labels: dict[str, Label]) -> tuple[list[
             kind=Kind(kind), measurable=label.measurable if label else False, page=c.page,
         )  # fmt: skip
     return list(listed.values()), left_out
+
+
+def _kinds(clauses: list[Clause], labels: dict[str, Label]) -> dict[str, str]:
+    """The model's labels, put right where the shape of the list says otherwise."""
+    kinds = {c.id: labels[c.id].kind if c.id in labels else "performance" for c in clauses}
+    by_number = {c.clause: c for c in reversed(clauses)}
+    for c in clauses:
+        above = by_number.get(_above(c.clause))
+        # Names in a list of makers are one requirement together, not one each.
+        if above and kinds[c.id] == "manufacturer" and len(c.text.split()) <= MAKER_NAME:
+            if kinds[above.id] == "manufacturer" or above.text.rstrip().endswith(":"):
+                kinds[c.id] = "part_of_parent"
+    for c in clauses:
+        below = [k for k in clauses if k.clause.startswith(f"{c.clause}.")]
+        joined = any(kinds[k.id] == "part_of_parent" for k in below if _above(k.clause) == c.clause)
+        if joined and kinds[c.id] == "heading":
+            kinds[c.id] = "manufacturer" if MAKERS.search(f"{c.context} {c.text}") else "material"
+        elif below and not joined and c.text.rstrip().endswith(":"):
+            kinds[c.id] = "heading"  # it only introduces the clauses below, and those are judged one by one
+    return kinds
+
+
+def _above(clause: str) -> str:
+    return clause.rpartition(".")[0]
 
 
 def describe(product: dict) -> str:
@@ -436,11 +458,6 @@ def about(need: Requirement) -> str:
 
 def wrong_document(product: dict) -> str:
     return "" if product["document_type"] == "data_sheet" else product["document_name"]
-
-
-def is_critical(finding: Finding, need: Requirement) -> bool:
-    """Missing data holds up approval when a data sheet should have had it."""
-    return finding.status is Status.CANNOT_VERIFY and need.measurable and finding.expected
 
 
 def worth_a_second_look(finding: Finding, need: Requirement) -> bool:

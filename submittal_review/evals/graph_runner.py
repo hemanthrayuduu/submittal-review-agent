@@ -37,7 +37,7 @@ def runner(setup: str, settings: Settings, log: Path | None = None, provider=Non
         drawings = str(case.drawings) if case.drawings else None
         start = {
             "spec_path": str(case.spec), "submittal_path": str(case.submittal), "drawings_path": drawings,
-            "section": case.section,
+            "section": case.section, "stated_product": case.product,
             "options": changes.get("options", {}) | ({"drawings": True} if case.read_drawings else {}),
         }  # fmt: skip
         try:

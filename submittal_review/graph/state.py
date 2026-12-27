@@ -23,6 +23,7 @@ class Review(TypedDict, total=False):
     submittal_path: str
     drawings_path: str | None
     section: str | None  # as given by the person, if they gave one
+    stated_product: str  # what the sender calls it, if they said
     options: Options
 
     section_info: dict[str, Any]  # number, title, first and last page

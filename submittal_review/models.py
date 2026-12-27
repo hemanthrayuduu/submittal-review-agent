@@ -65,7 +65,6 @@ class Finding(BaseModel):
     kind: Kind
     status: Status
     critical: bool = False  # a can't verify that should hold up approval
-    expected: bool = False  # data sheets for this kind of product normally state this
     reason: str
     citations: list[Citation] = []
     attempts: int = 1

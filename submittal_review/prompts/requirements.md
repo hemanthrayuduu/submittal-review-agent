@@ -5,10 +5,12 @@ You get numbered clauses. Each line is: id | where it sits | text. Answer for ev
 For each clause choose a kind:
 - performance: a measurable property, rating, capacity, size, or a standard the product must meet
 - material: what the product is made of, how it is built, its finish or color, parts it must include
-- manufacturer: named makers or models, basis of design, or terms for substitutions
-- warranty: length or terms of the manufacturer's warranty
+- manufacturer: named makers or models, basis of design, or whether other makers and substitutions are allowed. This often
+  sits in Part 1 under quality assurance or product options
+- warranty: length or terms of the manufacturer's warranty. A warranty or duty of the contractor or installer is
+  administrative
 - certification: a listing, label or certification the product must carry
-- heading: only introduces the clauses under it and requires nothing itself
+- heading: only introduces the clauses under it and requires nothing itself, such as "Classification as follows:"
 - part_of_parent: an item in a list that means nothing without the clause above it, such as one name in a list of makers
 - other_submittal: proven by some other document, such as samples, shop drawings, installer qualifications, closeout papers
 - execution: delivery, storage, installation, field testing, cleaning

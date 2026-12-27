@@ -80,7 +80,11 @@ def _runner(setup: str, chosen: Settings):
         _, _, rest = chosen.model_mid.partition(":")
         model, _, _ = rest.partition("/")
         return lambda case, repeat: single_agent.run(case, model, "medium", repeat=repeat)
-    raise typer.BadParameter(f"Unknown setup {setup!r}")
+    from submittal_review.evals import graph_runner
+
+    if setup not in graph_runner.SETUPS:
+        raise typer.BadParameter(f"Unknown setup {setup!r}. Use single, {', '.join(graph_runner.SETUPS)}")
+    return graph_runner.runner(setup, chosen)
 
 
 if __name__ == "__main__":

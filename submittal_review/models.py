@@ -65,10 +65,12 @@ class Finding(BaseModel):
     kind: Kind
     status: Status
     critical: bool = False  # a can't verify that should hold up approval
+    expected: bool = False  # data sheets for this kind of product normally state this
     reason: str
     citations: list[Citation] = []
     attempts: int = 1
     flagged: str = ""  # why a person should look harder at this one
+    by_numbers: bool = False  # settled by arithmetic on values found in both documents
     checked_by: str = ""
 
 
@@ -76,3 +78,48 @@ class Decision(BaseModel):
     outcome: Outcome
     rule: str
     because: list[str] = []  # clauses that caused it
+
+
+class Action(BaseModel):
+    """What a person did with one finding."""
+
+    requirement_id: str
+    action: Literal["agree", "edit", "dismiss"]
+    status: Status | None = None
+    reason: str = ""
+
+
+class Verdict(BaseModel):
+    """What a person decided about the whole review. Nothing leaves draft without one."""
+
+    outcome: Outcome
+    reviewer: str
+    actions: list[Action] = []
+
+    def problems(self, findings: dict[str, Finding]) -> list[str]:
+        """Why this cannot be accepted. Checked before a paused review is woken up."""
+        found = [] if self.reviewer.strip() else ["Say who is reviewing."]
+        for a in self.actions:
+            if a.requirement_id not in findings:
+                found.append(f"There is no finding {a.requirement_id}.")
+            elif a.action != "agree" and not a.reason.strip():
+                found.append(f"Give a reason for changing {findings[a.requirement_id].clause}.")
+            elif a.action == "edit" and a.status is None:
+                found.append(f"Choose a status for {findings[a.requirement_id].clause}.")
+        return found
+
+
+def after_review(findings: list[Finding], verdict: Verdict) -> list[Finding]:
+    """The findings as the person left them. Dismissed ones are gone."""
+    actions = {a.requirement_id: a for a in verdict.actions}
+    kept = []
+    for finding in findings:
+        action = actions.get(finding.requirement_id)
+        if action and action.action == "dismiss":
+            continue
+        if action and action.action == "edit":
+            finding = finding.model_copy(
+                update={"status": action.status, "reason": action.reason, "checked_by": verdict.reviewer, "flagged": ""}
+            )
+        kept.append(finding)
+    return kept

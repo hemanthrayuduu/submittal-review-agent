@@ -13,7 +13,7 @@ from submittal_review.llm.base import BudgetExceeded, ModelError, Provider, Repl
 
 TIERS = {
     "section": "small", "requirements": "small", "letter": "small",
-    "claims": "mid", "drawings": "mid", "check": "mid",
+    "read": "mid", "claims": "mid", "scope": "mid", "drawings": "mid", "check": "mid",
     "critique": "critic",
 }  # fmt: skip
 RETRY_ONCE = {"schema", "timeout"}

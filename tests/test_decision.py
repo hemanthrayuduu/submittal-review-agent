@@ -5,7 +5,9 @@ from submittal_review.models import Finding, Kind, Outcome, Status
 
 
 def f(clause, status, kind=Kind.PERFORMANCE, critical=False):
-    return Finding(requirement_id=clause, clause=clause, name="n", kind=kind, status=status, critical=critical, reason="")
+    return Finding(
+        requirement_id=clause, clause=clause, name="n", kind=kind, status=status, critical=critical, reason=""
+    )
 
 
 MET = f("1.A", Status.MET)

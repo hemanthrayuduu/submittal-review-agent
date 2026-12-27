@@ -218,7 +218,7 @@ def create_app(given: Settings | None = None, *, provider=None, embedder: Embedd
 
         async def lines() -> AsyncIterator[str]:
             async for event in shared.runs.follow(id, after):
-                yield f"id: {event['seq']}\ndata: {json.dumps(event)}\n\n" if event else ": still here\n\n"
+                yield f"id: {event['seq']}\ndata: {json.dumps(event)}\n\n" if event else "event: ping\ndata: {}\n\n"
             yield "event: end\ndata: {}\n\n"
 
         return StreamingResponse(lines(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})

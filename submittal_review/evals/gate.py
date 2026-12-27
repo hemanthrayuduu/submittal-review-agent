@@ -44,7 +44,7 @@ async def run(settings: Settings, *, record: bool = False, folder: Path = FOLDER
 
     inner = provider_for(settings.model_mid.partition(":")[0], settings.call_timeout_seconds) if record else None
     recorder = Recorder(folder / "answers.jsonl", inner)
-    review = runner("graph", settings, log=Path("runs") / "calls" / "gate.jsonl", provider=recorder)
+    review = runner("graph", settings, log=folder / "calls.jsonl", provider=recorder)
     cases = load(folder)
     results = [await review(case, 1) for case in cases]
     if record and not any(r.error for r in results):

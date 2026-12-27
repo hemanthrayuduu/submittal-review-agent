@@ -32,6 +32,21 @@ outcome better on the benchmark, and there it let one bad submittal through, whi
 
 These are single runs. One benchmark case is worth almost three points, so small differences mean nothing yet.
 
+**A cheaper model is not worth it.** On the practice set, with Claude Haiku 5.5 doing all the reading and checking that
+Sonnet does (Opus stays the second reader):
+
+| | As shipped | Small model |
+| --- | ---: | ---: |
+| **False approvals** | **0 of 10** | **1 of 10** |
+| Right outcome | 70% | 35% |
+| Expected problems found | 73% | 64% |
+| Objections that were expected | 30% | 16% |
+| Cost per review | $0.36 | $0.17 |
+| Time per review | 70 s | 87 s |
+
+Two more experiments are ready to run but not measured: the tool without its second reader (`graph-no-critic`) and with
+the drawings step on (`graph-drawings`). So nothing here shows yet what either step is worth.
+
 ## How it works
 
 ```
@@ -63,6 +78,9 @@ npm --prefix web ci --ignore-scripts && npm --prefix web run build
 export ANTHROPIC_API_KEY=...          # or add --local below to use the Claude Code you are signed in to
 uv run submittal serve                # http://127.0.0.1:8000
 ```
+
+Every model call is logged with its tokens and cost in `.data/calls/`. To see the steps in LangSmith as well, set
+`LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true`. That has not been tried with a real key yet.
 
 `gate/` holds a small made-up library project to try: `spec.pdf`, `drawings.pdf` and eight submittals, two for each
 outcome.

@@ -173,6 +173,7 @@ Six screens from the spec against the API above. PDF.js page with highlight boxe
 
 ### Task 15: Live measurements and README
 
-- [ ] Practice set: baseline and graph. Then the experiments: critic off, small checker, drawings on. Range over repeats where the allowance permits.
-- [ ] README with real numbers only, what was not run, and failure examples.
-- [ ] Decisions page.
+- [x] Practice set and benchmark: baseline and graph, one run each. Experiment: small checker.
+- [ ] Experiments: critic off, drawings on. Not measured: the usage limit ended both runs. No repeats yet.
+- [x] README with real numbers only, what was not run, and failure examples.
+- [x] Decisions page.

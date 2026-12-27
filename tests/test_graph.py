@@ -1,14 +1,14 @@
 import re
 
 import pytest
-from helpers import Script, write_pdf
+from helpers import Script, write_pdf, write_scan
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from submittal_review.config import Settings
 from submittal_review.graph.answers import Label
 from submittal_review.graph.build import build_graph
-from submittal_review.graph.steps import SectionNotFound, sort_clauses
+from submittal_review.graph.steps import CannotReview, sort_clauses
 from submittal_review.llm import ModelError, Models
 from submittal_review.models import Finding, Verdict, after_review
 from submittal_review.spec_book import Clause
@@ -101,6 +101,8 @@ def review(tmp_path):
     config = {"configurable": {"thread_id": "one"}}
 
     class Review:
+        folder = tmp_path
+
         async def run(self, fake, start=True, **given):
             graph = build_graph(Models(Settings(_env_file=None), provider=fake), saver)
             state = {"spec_path": str(spec), "submittal_path": str(sheet), "section": "08 51 13"} | given
@@ -340,7 +342,7 @@ async def test_the_wrong_kind_of_document_is_sent_back(review):
 
 
 async def test_a_section_the_spec_does_not_have_is_an_error_with_a_plain_message(review):
-    with pytest.raises(SectionNotFound, match="no section 09 99 99"):
+    with pytest.raises(CannotReview, match="no section 09 99 99"):
         await review.run(script(), section="099999")
 
 
@@ -353,3 +355,35 @@ async def test_progress_is_told_as_it_happens(review):
     await review.run(script())
     checks = [e for e in review.events if e["step"] == "check" and e["state"] == "done"]
     assert len(checks) == 5 and review.events[-1]["outcome"] == "approved"
+
+
+async def test_a_scanned_page_is_read_by_eye_and_its_quotes_are_checked_against_that(review):
+    scan = write_scan(review.folder / "scan.pdf", "Design pressure 55 psf")
+    text = SHEET.replace("55 psf", "55 psf minimum tested")
+    fake = script({"2.02.B": GOOD["2.02.B"], "1.01.A": met("Warranty 25 years")}, read=lambda r: {"text": text})
+    await review.run(fake, submittal_path=str(scan))
+    assert fake.count("read") == 1 and review.finding("2.02.B").status == "MET"
+    assert "not in the submittal" in review.finding("1.01.A").flagged
+
+
+async def test_scanned_pages_beyond_the_limit_are_named_not_taken_for_silence(review, monkeypatch):
+    monkeypatch.setattr("submittal_review.graph.steps.MOST_SCANNED_PAGES", 0)
+    scan = write_scan(review.folder / "scan.pdf", "Design pressure 55 psf")
+    fake = script()
+    state = await review.run(fake, submittal_path=str(scan))
+    assert "1 scanned pages from page 1" in state["not_checked"]["scans"]["name"]
+    assert all("was not read" in r.shared for r in fake.asked if r.role == "check")
+
+
+async def test_a_section_with_nothing_to_check_says_so(review):
+    def paperwork(request):
+        return {"clauses": [c | {"kind": "administrative"} for c in label(request)["clauses"]]}
+
+    with pytest.raises(CannotReview, match="no product requirements"):
+        await review.run(script(requirements=paperwork))
+
+
+async def test_a_spec_that_is_only_pictures_says_so(review):
+    scan = write_scan(review.folder / "scan.pdf", "SECTION 08 51 13")
+    with pytest.raises(CannotReview, match="scan without text"):
+        await review.run(script(), spec_path=str(scan))

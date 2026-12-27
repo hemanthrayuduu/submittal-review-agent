@@ -28,7 +28,14 @@ class Files:
 
 
 def submittal_pages(doc: Document, transcripts: dict[str, str]) -> dict[int, str]:
-    return {n: transcripts.get(str(n)) or doc.layout(n) for n in range(1, doc.page_count + 1)}
+    """What each page says. A picture nobody read says so, because an empty page would look like a silent one."""
+
+    def text(n: int) -> str:
+        if str(n) in transcripts:
+            return transcripts[str(n)]
+        return "[This page is a picture and was not read.]" if doc.is_scanned(n) else doc.layout(n)
+
+    return {n: text(n) for n in range(1, doc.page_count + 1)}
 
 
 def as_text(pages: dict[int, str], wanted: str = "") -> str:

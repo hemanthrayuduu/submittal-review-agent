@@ -82,14 +82,22 @@ class Steps:
         self._texts.pop(state["submittal_path"], None)
         known = {**state, "transcripts": transcripts}
         book = self.book(state)
+        if not book.sections:
+            raise CannotReview("No spec sections could be read in the project manual. Is it a scan without text?")
         number = state.get("section") or await self._choose_section(book, self.pages(known))
         section = book.find(number)
         if section is None:
-            raise SectionNotFound(f"The spec has no section {normal_number(number) or number}.")
+            raise CannotReview(f"The spec has no section {normal_number(number) or number}.")
         info = {"number": section.number, "title": section.title, "start": section.start, "end": section.end}
         name = f"{section.number} {section.title}"
         tell(step="intake", state="done", note=f"Section {name}, page {section.start}", section=name)
-        return {"section_info": info, "transcripts": transcripts}
+        unread = [
+            n for n in range(1, submittal.page_count + 1) if submittal.is_scanned(n) and str(n) not in transcripts
+        ]
+        pages = f"{len(unread)} scanned pages from page {unread[0]} on" if unread else ""
+        why = f"Only the first {MOST_SCANNED_PAGES} scanned pages of a submittal are read."
+        left_out = {"scans": {"clause": "Submittal", "name": pages, "why": why}} if unread else {}
+        return {"section_info": info, "transcripts": transcripts, "not_checked": left_out}
 
     async def _read_scans(self, doc) -> dict[str, str]:
         scanned = [n for n in range(1, doc.page_count + 1) if doc.is_scanned(n)][:MOST_SCANNED_PAGES]
@@ -110,7 +118,7 @@ class Steps:
         ask = f"Spec sections:\n{listing}\n\nFirst pages of the submittal:\n{start}"
         reply = await self._models.ask(Request("section", prompt("section"), ask, SectionChoice))
         if not reply.value.number.strip():
-            raise SectionNotFound("No section of this spec covers the submitted product. Give the section number.")
+            raise CannotReview("No section of this spec covers the submitted product. Give the section number.")
         return reply.value.number
 
     async def requirements(self, state: Review) -> dict:
@@ -119,9 +127,11 @@ class Steps:
         clauses = book.clauses(book.find(state["section_info"]["number"]))
         readable = [c for c in clauses if c.part < 3]
         if not readable:
-            raise SectionNotFound("This section has no numbered clauses that can be read.")
+            raise CannotReview("This section has no numbered clauses that can be read.")
         labels = await self._label(readable)
         listed, not_checked = sort_clauses(readable, labels)
+        if not listed:
+            raise CannotReview("This section has no product requirements to check a data sheet against.")
         if len(readable) < len(clauses):
             not_checked["part-3"] = {"clause": "Part 3", "name": "Execution", "why": WHY_NOT_CHECKED[Kind.EXECUTION]}
         tell(step="requirements", state="done", note=f"{len(listed)} product requirements in {len(clauses)} clauses")
@@ -374,8 +384,8 @@ class Steps:
         return {"human": Verdict.model_validate(answer).model_dump(mode="json")}
 
 
-class SectionNotFound(ValueError):
-    """The message is safe to show to a person."""
+class CannotReview(ValueError):
+    """These files or this section cannot be reviewed. The message is safe to show to a person."""
 
 
 def tell(**event: Any) -> None:

@@ -15,14 +15,14 @@ from submittal_review import library
 from submittal_review.config import Settings
 from submittal_review.documents import DocumentError
 from submittal_review.graph.build import build_graph
-from submittal_review.graph.steps import SectionNotFound
+from submittal_review.graph.steps import CannotReview
 from submittal_review.letter import draft_letter
 from submittal_review.llm import ModelError, Models
 from submittal_review.models import Finding, Verdict, after_review
 from submittal_review.store import Store
 
 log = logging.getLogger(__name__)
-SAFE_TO_SHOW = (ModelError, SectionNotFound, DocumentError)
+SAFE_TO_SHOW = (ModelError, CannotReview, DocumentError)
 CAN_RESUME = ("stopped", "failed")
 
 
@@ -148,7 +148,7 @@ class Runs:
             if (await self._store.review(review_id))["status"] != "running":
                 return
             try:
-                await asyncio.wait_for(news.wait(), 15)
+                await asyncio.wait_for(news.wait(), 8)
             except TimeoutError:
                 yield None
 

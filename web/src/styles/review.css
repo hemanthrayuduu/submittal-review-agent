@@ -75,6 +75,7 @@
 .decision-fields .field { min-width: 210px; }
 .decision-note { align-self: center; max-width: 60ch; }
 .decision-go { display: grid; gap: 4px; justify-items: end; }
+.decision-error { grid-column: 1 / -1; }
 .btn.big { min-height: 48px; padding: 0 24px; font-size: 1.02rem; }
 .dialog-body { padding: 20px 24px; display: grid; gap: 14px; max-height: 80vh; overflow: auto; }
 .not-checked { display: grid; gap: 12px; }

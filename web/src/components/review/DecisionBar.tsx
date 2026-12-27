@@ -32,6 +32,7 @@ export function DecisionBar({ review, outcome, setOutcome, reviewer, setReviewer
   const changed = draft && draft !== outcome;
   return (
     <footer className="decision">
+      {error && <div className="field-error decision-error" role="alert">{error}</div>}
       <div className="decision-fields">
         <label className="field">Outcome
           <select value={outcome} onChange={(e) => setOutcome(e.target.value as Outcome)}>
@@ -47,7 +48,6 @@ export function DecisionBar({ review, outcome, setOutcome, reviewer, setReviewer
         {touched} of {total} findings looked at. Nothing is sent. Approving records your decision and drafts a letter you can edit.
       </div>
       <div className="decision-go">
-        {error && <div className="field-error" role="alert">{error}</div>}
         <button className="btn primary big" disabled={busy} onClick={() => { if (!reviewer.trim()) name.current?.focus(); onApprove(); }}>
           {busy ? "Saving" : "Approve and draft letter"}
         </button>

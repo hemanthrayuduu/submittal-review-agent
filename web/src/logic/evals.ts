@@ -1,7 +1,7 @@
 import type { EvalRun, Scorecard } from "../api";
 
 export type NumKey =
-  | "false_approval_rate" | "official_score" | "finding_precision" | "finding_recall" | "cost_per_review" | "seconds_per_review";
+  | "false_approval_rate" | "outcome_accuracy" | "official_score" | "finding_precision" | "finding_recall" | "cost_per_review" | "seconds_per_review";
 
 export interface Spread { min: number; max: number; measured: number; total: number }
 

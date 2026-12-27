@@ -63,6 +63,7 @@ export function EvalsScreen() {
                 <tr>
                   <th scope="col">Run</th>
                   <th scope="col">False approval rate<span className="dir">lower is better</span></th>
+                  <th scope="col">Right outcome<span className="dir">higher is better</span></th>
                   <th scope="col">Official score<span className="dir">higher is better</span></th>
                   <th scope="col">Precision<span className="dir">higher is better</span></th>
                   <th scope="col">Recall<span className="dir">higher is better</span></th>
@@ -73,7 +74,7 @@ export function EvalsScreen() {
               <tbody>
                 {bySet(value.data).map((g) => (
                   <Fragment key={g.set}>
-                    <tr className="set-row"><th colSpan={7} scope="colgroup">{SET_LABEL[g.set]}</th></tr>
+                    <tr className="set-row"><th colSpan={8} scope="colgroup">{SET_LABEL[g.set]}</th></tr>
                     {g.runs.map((r, i) => {
                       const n = plural(r.overall.cases, "case");
                       return (
@@ -84,6 +85,7 @@ export function EvalsScreen() {
                             <span className="basis">{formatDay(r.written)}. {n}{r.overall.errors ? `, ${plural(r.overall.errors, "error")}` : ""}</span>
                           </th>
                           <Cell run={r} k="false_approval_rate" fmt={percent} meter basis={farBasis(r.overall)} />
+                          <Cell run={r} k="outcome_accuracy" fmt={percent} meter basis={n} />
                           <Cell run={r} k="official_score" fmt={decimal} meter basis={n} />
                           <Cell run={r} k="finding_precision" fmt={percent} meter basis={n} />
                           <Cell run={r} k="finding_recall" fmt={percent} meter basis={n} />

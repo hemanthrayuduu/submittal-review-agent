@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Review } from "../api";
 import { getReview, resumeReview, stopReview } from "../client";
 import { StatusBadge } from "../components/StatusBadge";
-import { STEPS, checkedCount, type StepState } from "../logic/events";
+import { STEPS, checkedCount, wasSkipped, type StepState } from "../logic/events";
 import { money, plural } from "../logic/format";
 import { useRunStream } from "../logic/useRunStream";
 import { href } from "../router";
@@ -80,11 +80,13 @@ export function LiveRunScreen({ review, onReload }: { review: Review; onReload: 
           <ol className="plain steps" aria-live="polite">
             {STEPS.map(({ step, label }) => {
               const st = run.steps[step];
+              const skipped = wasSkipped(run, step);
               const extra = step === "check" && run.scoped > 0 ? ` (${checked} of ${run.scoped})` : "";
               return (
-                <li key={step} className={`step ${st}`}>
-                  <span className="step-mark" aria-hidden="true">{st === "done" ? "\u2713" : st === "running" ? <span className="spinner" /> : st === "error" ? "!" : st === "stopped" ? "\u2161" : "\u2022"}</span>
-                  <span>{label}{extra}<span className="sr-only">: {STEP_MARK[st]}</span></span>
+                <li key={step} className={`step ${skipped ? "skipped" : st}`}>
+                  <span className="step-mark" aria-hidden="true">{st === "done" ? "\u2713" : st === "running" ? <span className="spinner" /> : st === "error" ? "!" : st === "stopped" ? "\u2161" : skipped ? "\u2013" : "\u2022"}</span>
+                  <span>{label}{extra}<span className="sr-only">: {skipped ? "Skipped" : STEP_MARK[st]}</span></span>
+                  {skipped && <span className="muted small step-note">Not used in this review</span>}
                   {run.stepNote[step] && st !== "waiting" && <span className="muted small step-note">{run.stepNote[step]}</span>}
                 </li>
               );

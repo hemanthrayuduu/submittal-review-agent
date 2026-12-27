@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Action, Finding, ReviewEvent } from "../api";
 import { compareClauses, groupFindings, walkOrder, firstGroup } from "./findings";
 import { actionProblem, approvalProblem, buildVerdict } from "./decision";
-import { emptyRun, foldEvent, foldEvents, checkedCount } from "./events";
+import { emptyRun, foldEvent, foldEvents, checkedCount, wasSkipped } from "./events";
 import { safeHref } from "./safe";
 import { parseInline } from "./markdown";
 import { spreadOf } from "./evals";
@@ -153,5 +153,16 @@ describe("eval numbers", () => {
     expect(s).toEqual({ min: 0.5, max: 0.7, measured: 2, total: 3 });
     expect(spreadOf(run([card({}), card({})]), "finding_recall")).toBeNull();
     expect(spreadOf(run([card({ finding_recall: 0.5 })]), "finding_recall")).toBeNull();
+  });
+});
+
+describe("a step this review does not need", () => {
+  const ev = (seq: number, step: ReviewEvent["step"], state: ReviewEvent["state"]) => ({ seq, step, state }) as ReviewEvent;
+  it("shows as skipped once a later step begins, not as waiting forever", () => {
+    const before = foldEvents([ev(1, "intake", "start")]);
+    expect(wasSkipped(before, "drawings")).toBe(false);
+    const after = foldEvent(before, ev(2, "scope", "start"));
+    expect(wasSkipped(after, "drawings")).toBe(true);
+    expect(wasSkipped(after, "decide")).toBe(false);
   });
 });

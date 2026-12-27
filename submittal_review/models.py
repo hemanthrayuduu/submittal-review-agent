@@ -72,6 +72,10 @@ class Finding(BaseModel):
     by_numbers: bool = False  # settled by arithmetic on values found in both documents
     checked_by: str = ""
 
+    @property
+    def holds_up_approval(self) -> bool:
+        return self.status is Status.NOT_MET or (self.status is Status.CANNOT_VERIFY and self.critical)
+
 
 class Decision(BaseModel):
     outcome: Outcome
@@ -105,6 +109,12 @@ class Verdict(BaseModel):
                 found.append(f"Give a reason for changing {findings[a.requirement_id].clause}.")
             elif a.action == "edit" and a.status is None:
                 found.append(f"Choose a status for {findings[a.requirement_id].clause}.")
+        if self.outcome is Outcome.APPROVED and not found:
+            left = [f for f in after_review(list(findings.values()), self) if f.holds_up_approval]
+            if left:
+                clauses = ", ".join(dict.fromkeys(f.clause for f in left))
+                found.append(f"Still open: {clauses}. To approve, change or dismiss each with a reason, or choose "
+                             "another outcome.")  # fmt: skip
         return found
 
 
@@ -117,8 +127,9 @@ def after_review(findings: list[Finding], verdict: Verdict) -> list[Finding]:
         if action and action.action == "dismiss":
             continue
         if action and action.action == "edit":
-            finding = finding.model_copy(
-                update={"status": action.status, "reason": action.reason, "checked_by": verdict.reviewer, "flagged": ""}
-            )
+            finding = finding.model_copy(update={
+                "status": action.status, "reason": action.reason, "checked_by": verdict.reviewer, "flagged": "",
+                "critical": finding.critical or action.status is Status.CANNOT_VERIFY,  # a person asked for it
+            })  # fmt: skip
         kept.append(finding)
     return kept

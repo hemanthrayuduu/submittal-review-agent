@@ -15,6 +15,12 @@ export const STEPS: { step: StepName; label: string }[] = [
 
 export type StepState = "waiting" | "running" | "done" | "error" | "stopped";
 
+/** A step still waiting while a later one has begun was left out of this run, such as the drawings when there are none. */
+export function wasSkipped(run: RunState, step: StepName): boolean {
+  const i = STEPS.findIndex((s) => s.step === step);
+  return run.steps[step] === "waiting" && STEPS.slice(i + 1).some((s) => run.steps[s.step] !== "waiting");
+}
+
 export interface LiveFinding {
   id: string;
   clause: string;

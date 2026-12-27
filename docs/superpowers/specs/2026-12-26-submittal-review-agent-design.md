@@ -100,7 +100,7 @@ Only the first five are checked. The rest are listed as "not checked here, and w
 ### Decision rules, in order
 
 1. The submitted document is the wrong type (installation manual, catalog with no product chosen): **revise and
-   resubmit**, unless it already proves a hard failure.
+   resubmit**. It cannot show that a product complies, nor that it does not.
 2. Any `performance`, `material`, `certification` or `warranty` requirement is not met: **rejected**.
 3. The manufacturer clause is not met because the spec names makers and allows no substitution: **rejected**.
 4. Any required data is missing (a critical can't verify): **revise and resubmit**.

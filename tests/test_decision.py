@@ -34,9 +34,9 @@ def test_the_first_rule_that_fits_wins(findings, outcome, because):
     assert (decision.outcome, decision.because) == (outcome, because)
 
 
-def test_the_wrong_document_is_sent_back_unless_it_already_proves_a_failure():
-    assert decide([MET], wrong_document="installation manual").outcome is Outcome.REVISE_AND_RESUBMIT
-    assert decide([MET, FAIL], wrong_document="installation manual").outcome is Outcome.REJECTED
+@pytest.mark.parametrize("findings", [[MET], [MET, FAIL], [BARRED]])
+def test_the_wrong_document_is_sent_back_whatever_it_seems_to_show(findings):
+    assert decide(findings, wrong_document="installation manual").outcome is Outcome.REVISE_AND_RESUBMIT
 
 
 @pytest.mark.parametrize("findings", [[], [MINOR]])

@@ -11,16 +11,16 @@ def decide(findings: list[Finding], *, wrong_document: str = "") -> Decision:
     def clauses(status: Status, kinds=None) -> list[str]:
         return [f.clause for f in findings if f.status is status and (kinds is None or f.kind in kinds)]
 
+    missing = [f.clause for f in findings if f.status is Status.CANNOT_VERIFY and f.critical]
+    if wrong_document:  # an installation guide cannot show that a product complies, nor that it does not
+        rule = f"This is not product data: {wrong_document}."
+        return Decision(outcome=Outcome.REVISE_AND_RESUBMIT, rule=rule, because=missing)
     failed = clauses(Status.NOT_MET, HARD)
     if failed:
         return Decision(outcome=Outcome.REJECTED, rule="The product fails a requirement.", because=failed)
     if barred := clauses(Status.NOT_MET, {Kind.MANUFACTURER}):
         rule = "The spec does not allow this manufacturer."
         return Decision(outcome=Outcome.REJECTED, rule=rule, because=barred)
-    missing = [f.clause for f in findings if f.status is Status.CANNOT_VERIFY and f.critical]
-    if wrong_document:
-        rule = f"This is not product data: {wrong_document}."
-        return Decision(outcome=Outcome.REVISE_AND_RESUBMIT, rule=rule, because=missing)
     if missing:
         rule = "Required data is missing from the submittal."
         return Decision(outcome=Outcome.REVISE_AND_RESUBMIT, rule=rule, because=missing)

@@ -422,7 +422,8 @@ def _kinds(clauses: list[Clause], labels: dict[str, Label]) -> dict[str, str]:
             kinds[c.id] = "other_submittal"
         above = by_number.get(_above(c.clause))
         # Names in a list of makers are one requirement together, not one each.
-        if above and kinds[c.id] == "manufacturer" and len(c.text.split()) <= MAKER_NAME:
+        is_name = len(c.text.split()) <= MAKER_NAME and not c.text.rstrip().endswith(":")
+        if above and kinds[c.id] == "manufacturer" and is_name:
             if kinds[above.id] == "manufacturer" or above.text.rstrip().endswith(":"):
                 kinds[c.id] = "part_of_parent"
     for c in clauses:

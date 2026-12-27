@@ -21,6 +21,9 @@ How to judge:
   missing details.
 - When the requirement points to something you were not given, such as a schedule on the drawings, judge what the clause
   itself says and mention the rest in the reason.
+- When it only applies under a condition you cannot see, such as "where installed in fire rated ceilings", and the
+  submittal is silent, answer CANNOT_VERIFY, set worth_sending_back to false, and name the condition.
+- Differences in legal wording, such as the day a warranty starts, are not shortfalls. Compare lengths and values.
 
 Clauses about makers:
 - The product the spec is based on, or a listed maker when the spec prefers none of them, is MET.

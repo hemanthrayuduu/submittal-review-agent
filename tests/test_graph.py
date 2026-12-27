@@ -162,6 +162,21 @@ def test_a_list_of_makers_is_one_requirement_whatever_the_model_calls_it():
     assert "2. Harbor Glazing" in listed[0].text
 
 
+def test_a_clause_that_opens_a_list_of_makers_is_not_a_name_in_one():
+    def clause(id, text):
+        return Clause(id=id, clause=id, text=text, page=1, part=2)
+
+    clauses = [
+        clause("2.7.A", "Lavatories, wall hung:"), clause("2.7.A.1", "Provide products by one of the following:"),
+        clause("2.7.A.1.a", "Northlight"), clause("2.7.A.2", "Size: 20 by 18 inches."),
+    ]  # fmt: skip
+    kinds = {"2.7.A": "heading", "2.7.A.2": "performance"}
+    labels = {c.id: Label(id=c.id, kind=kinds.get(c.id, "manufacturer"), name="n", value="", measurable=True)
+              for c in clauses}  # fmt: skip
+    listed, _ = sort_clauses(clauses, labels)
+    assert [r.id for r in listed] == ["2.7.A.1", "2.7.A.2"] and "a. Northlight" in listed[0].text
+
+
 @pytest.mark.parametrize(
     ("article", "kept"),
     [("SUBMITTALS", False), ("LEED Submittals > Product data", False), ("ACTION SUBMITTALS", False), ("PANELS", True),

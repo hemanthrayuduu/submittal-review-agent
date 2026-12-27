@@ -17,6 +17,7 @@ TIERS = {
     "critique": "critic",
 }  # fmt: skip
 RETRY_ONCE = {"schema", "timeout"}
+WORTH_CACHING = 4000  # characters
 
 
 def _provider(name: str, timeout: float) -> Provider:
@@ -53,6 +54,7 @@ class Models:
         self._fixed, self._wrap, self._log = provider, wrap, log
         self._providers: dict[str, Provider] = {}
         self._gate = gate or asyncio.Semaphore(settings.max_parallel_calls)
+        self._first: dict[tuple[str, str], asyncio.Event] = {}
         self.spent = 0.0
         self.calls = 0
 
@@ -72,6 +74,20 @@ class Models:
 
     @traceable(run_type="chain", name="ask", process_inputs=lambda i: {"role": i["request"].role})
     async def ask(self, request: Request) -> Reply:
+        """Calls that share a long text wait for the first of them, so the rest can read it from the cache."""
+        lead = (request.role, request.shared)
+        if len(request.shared) < WORTH_CACHING:
+            return await self._ask(request)
+        if lead in self._first:
+            await self._first[lead].wait()
+            return await self._ask(request)
+        self._first[lead] = asyncio.Event()
+        try:
+            return await self._ask(request)
+        finally:
+            self._first[lead].set()
+
+    async def _ask(self, request: Request) -> Reply:
         name, model, effort = self.name_for(request.role)
         for attempt in (1, 2):
             async with self._gate:

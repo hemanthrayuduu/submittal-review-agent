@@ -62,8 +62,34 @@ class Document:
         return self._text[number]
 
     def words(self, number: int) -> list[tuple]:
-        """(x0, y0, x1, y1, word, block, line, index) in reading order."""
+        """(x0, y0, x1, y1, word, block, line, index) in the order the file stores them."""
         return self.page(number).get_text("words", sort=False)
+
+    def rows(self, number: int) -> list[list[tuple]]:
+        """The same words by where they sit on the page: rows from the top, each from left to right.
+
+        Tables are often stored column by column. This puts a value back beside its label.
+        """
+        rows: list[list[tuple]] = []
+        for word in sorted(self.words(number), key=lambda w: ((w[1] + w[3]) / 2, w[0])):
+            middle = (word[1] + word[3]) / 2
+            if rows and rows[-1][0][1] <= middle <= rows[-1][0][3]:
+                rows[-1].append(word)
+            else:
+                rows.append([word])
+        return [sorted(row, key=lambda w: w[0]) for row in rows]
+
+    def layout(self, number: int) -> str:
+        """Page text as it looks, one row per line, with wide gaps kept so columns stay apart."""
+        lines = []
+        for row in self.rows(number):
+            line, edge = "", None
+            for word in row:
+                gap = 0 if edge is None else word[0] - edge
+                line += ("   " if gap > 12 else " " if edge is not None else "") + word[4]
+                edge = word[2]
+            lines.append(line)
+        return "\n".join(lines)
 
     def is_scanned(self, number: int) -> bool:
         """A page with almost no text but with a picture or drawing: its words can only be read by eye."""

@@ -9,6 +9,8 @@ import pymupdf
 pymupdf.TOOLS.mupdf_display_errors(False)
 pymupdf.TOOLS.mupdf_display_warnings(False)
 
+PLAIN = pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES  # "fl" as two letters, not one joined sign
+
 Box = tuple[float, float, float, float]  # x0, y0, x1, y1 as fractions of the page, from the top left
 
 
@@ -58,12 +60,12 @@ class Document:
 
     def text(self, number: int) -> str:
         if number not in self._text:
-            self._text[number] = self.page(number).get_text(sort=False)
+            self._text[number] = self.page(number).get_text(sort=False, flags=PLAIN)
         return self._text[number]
 
     def words(self, number: int) -> list[tuple]:
         """(x0, y0, x1, y1, word, block, line, index) in the order the file stores them."""
-        return self.page(number).get_text("words", sort=False)
+        return self.page(number).get_text("words", sort=False, flags=PLAIN)
 
     def rows(self, number: int) -> list[list[tuple]]:
         """The same words by where they sit on the page: rows from the top, each from left to right.

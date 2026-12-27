@@ -37,7 +37,8 @@ def runner(setup: str, settings: Settings, log: Path | None = None, provider=Non
         drawings = str(case.drawings) if case.drawings else None
         start = {
             "spec_path": str(case.spec), "submittal_path": str(case.submittal), "drawings_path": drawings,
-            "section": case.section, "options": changes.get("options", {}),
+            "section": case.section,
+            "options": changes.get("options", {}) | ({"drawings": True} if case.read_drawings else {}),
         }  # fmt: skip
         try:
             state = await graph.ainvoke(start, {"configurable": {"thread_id": f"{case.id}.{repeat}"}})

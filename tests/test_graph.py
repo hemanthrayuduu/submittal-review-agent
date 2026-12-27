@@ -6,10 +6,12 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from submittal_review.config import Settings
+from submittal_review.graph.answers import Label
 from submittal_review.graph.build import build_graph
-from submittal_review.graph.steps import SectionNotFound
+from submittal_review.graph.steps import SectionNotFound, sort_clauses
 from submittal_review.llm import ModelError, Models
 from submittal_review.models import Finding, Verdict, after_review
+from submittal_review.spec_book import Clause
 
 SPEC = """SECTION 08 51 13
 ALUMINUM WINDOWS
@@ -132,6 +134,16 @@ async def test_lists_join_their_clause_and_everything_left_out_says_why(review):
     assert makers["text"].endswith("1. Northlight\n2. Harbor Glazing")
     assert "faucets" in state["not_checked"]["2.03.A"]["why"]
     assert {"2.01.B", "2.03.A", "part-3"} == set(state["not_checked"])
+
+
+def test_a_line_that_only_introduces_others_is_not_checked_by_itself():
+    def clause(id, text):
+        return Clause(id=id, clause=id, text=text, page=1, part=2)
+
+    clauses = [clause("2.1.A", "Classification as follows:"), clause("2.1.A.1", "Type: IV."), clause("2.1.B", "Color:")]
+    labels = {c.id: Label(id=c.id, kind="performance", name="n", value="", measurable=True) for c in clauses}
+    listed, _ = sort_clauses(clauses, labels)
+    assert [r.id for r in listed] == ["2.1.A.1", "2.1.B"]
 
 
 async def test_a_quote_that_is_not_there_is_sent_back_and_then_no_longer_believed(review):

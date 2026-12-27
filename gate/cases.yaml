@@ -1,0 +1,63 @@
+# Eight made-up submittals, two for each outcome. The PDFs come from scripts/make_gate_set.py.
+requirements:
+  "09 65 19": ["1.04.A", "2.01.A", "2.02.A", "2.02.B", "2.02.C", "2.02.D", "2.02.E", "2.02.F", "2.02.G"]
+  "23 34 23": ["1.03.A", "2.01.A", "2.02.A", "2.02.B", "2.02.C", "2.02.D", "2.02.E", "2.02.F"]
+cases:
+  - id: floor-approved
+    section: "09 65 19"
+    product: "Fennmark Terrain 55"
+    outcome: approved
+  - id: floor-noted
+    section: "09 65 19"
+    product: "Calder & Rowe Slate Line 30"
+    outcome: approved_as_noted
+    findings:
+      - {clause: "2.01.B", status: MET_WITH_NOTE, requirement: "comparable product by another maker"}
+  - id: floor-resubmit
+    section: "09 65 19"
+    product: "Fennmark Terrain 55"
+    outcome: revise_and_resubmit
+    findings:
+      - {clause: "2.02.B", status: CANNOT_VERIFY, requirement: "thickness"}
+      - {clause: "2.02.C", status: CANNOT_VERIFY, requirement: "wear layer"}
+      - {clause: "2.02.E", status: CANNOT_VERIFY, requirement: "static load limit"}
+      - {clause: "2.02.F", status: CANNOT_VERIFY, requirement: "critical radiant flux"}
+  - id: floor-rejected
+    section: "09 65 19"
+    product: "Brightwater Home Cozy Plank Click"
+    outcome: rejected
+    findings:
+      - {clause: "1.04.A", status: NOT_MET, requirement: "commercial warranty, 5 years against 15"}
+      - {clause: "2.02.A", status: NOT_MET, requirement: "Type A against Type B"}
+      - {clause: "2.02.C", status: NOT_MET, requirement: "wear layer, 12 mil against 22"}
+      - {clause: "2.02.D", status: NOT_MET, requirement: "size"}
+  - id: fan-approved
+    section: "23 34 23"
+    product: "Aldergate Air CX-110"
+    outcome: approved
+    drawings: true
+  - id: fan-noted
+    section: "23 34 23"
+    product: "Corrin Ventilation Quiet Six 120"
+    outcome: approved_as_noted
+    drawings: true
+    findings:
+      - {clause: "2.01.B", status: MET_WITH_NOTE, requirement: "comparable product by a listed maker"}
+  - id: fan-resubmit
+    section: "23 34 23"
+    product: "Aldergate Air CX-110"
+    outcome: revise_and_resubmit
+    findings:
+      - {clause: "2.02.A", status: CANNOT_VERIFY, requirement: "airflow"}
+      - {clause: "2.02.B", status: CANNOT_VERIFY, requirement: "sound rating"}
+  - id: fan-rejected
+    section: "23 34 23"
+    product: "Pell and Stroud PS-90 Builder"
+    outcome: rejected
+    findings:
+      - {clause: "1.03.A", status: NOT_MET, requirement: "motor warranty, 1 year against 3"}
+      - {clause: "2.02.A", status: NOT_MET, requirement: "airflow, 68 cfm against 110"}
+      - {clause: "2.02.B", status: NOT_MET, requirement: "sound, 2.5 sones against 1.5"}
+      - {clause: "2.02.C", status: NOT_MET, requirement: "housing, 26 gauge against 24"}
+      - {clause: "2.02.D", status: NOT_MET, requirement: "motor type"}
+      - {clause: "2.02.E", status: NOT_MET, requirement: "duct size"}

@@ -20,7 +20,7 @@ RETRY_ONCE = {"schema", "timeout"}
 WORTH_CACHING = 4000  # characters
 
 
-def _provider(name: str, timeout: float) -> Provider:
+def provider_for(name: str, timeout: float) -> Provider:
     # Imported here so that using one provider does not need the others to be set up.
     if name == "anthropic":
         from submittal_review.llm.anthropic_api import AnthropicProvider
@@ -68,7 +68,7 @@ class Models:
         if self._fixed:
             return self._fixed
         if name not in self._providers:
-            made = _provider(name, self._timeout)
+            made = provider_for(name, self._timeout)
             self._providers[name] = self._wrap(made) if self._wrap else made
         return self._providers[name]
 

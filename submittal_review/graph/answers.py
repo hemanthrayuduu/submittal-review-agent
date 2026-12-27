@@ -42,6 +42,16 @@ class Product(Answer):
     summary: str
 
 
+class DrawingFact(Answer):
+    page: int
+    fact: str
+    quote: str
+
+
+class DrawingFacts(Answer):
+    facts: list[DrawingFact]
+
+
 class OtherProduct(Answer):
     id: str
     about: str = Field(description="the product or component this requirement is about, in a few words")

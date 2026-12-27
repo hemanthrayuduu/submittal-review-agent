@@ -12,12 +12,13 @@ def build_graph(models: Models, checkpointer: BaseCheckpointSaver):
     """One graph per review, because `models` carries that review's spending."""
     steps = Steps(models)
     graph = StateGraph(Review)
-    for name in "intake requirements claims scope check collect critique settle decide human".split():
+    for name in "intake requirements claims drawings scope check collect critique settle decide human".split():
         graph.add_node(name, getattr(steps, name))
     graph.add_edge(START, "intake")
     graph.add_edge("intake", "requirements")
     graph.add_edge("intake", "claims")
-    graph.add_edge(["requirements", "claims"], "scope")
+    graph.add_edge("claims", "drawings")
+    graph.add_edge(["requirements", "drawings"], "scope")
     graph.add_conditional_edges("scope", steps.send_checks, ["check"])
     graph.add_edge("check", "collect")
     graph.add_conditional_edges("collect", steps.send_critiques, ["critique", "settle"])

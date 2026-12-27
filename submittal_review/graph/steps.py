@@ -11,10 +11,12 @@ from langgraph.config import get_stream_writer
 from langgraph.types import Send, interrupt
 
 from submittal_review.decision import decide
+from submittal_review.drawings import pick_regions, terms
 from submittal_review.graph import evidence
 from submittal_review.graph.answers import (
     Checked,
     Critique,
+    DrawingFacts,
     Label,
     Labels,
     Product,
@@ -27,6 +29,7 @@ from submittal_review.llm import Image, ModelError, Models, Request
 from submittal_review.models import CHECKED_KINDS, Citation, Finding, Kind, Requirement, Status, Verdict
 from submittal_review.prompts import prompt
 from submittal_review.quantities import compare
+from submittal_review.quotes import find_quote
 from submittal_review.spec_book import Clause, SpecBook, normal_number
 
 MOST_RETRIES = 2
@@ -150,6 +153,24 @@ class Steps:
         tell(step="claims", state="done", note=f"{product.manufacturer} {product.product} ({product.document_name})")
         return {"product": product.model_dump(mode="json")}
 
+    async def drawings(self, state: Review) -> dict:
+        """What the drawing set says about this product. A fact whose quote is not on the sheet is thrown away."""
+        if not state.get("drawings_path") or not (state.get("options") or {}).get("drawings"):
+            return {"drawing_facts": []}
+        tell(step="drawings", state="start")
+        doc = self.files(state)["drawings"]
+        product_type = state["product"]["product_type"]
+        regions = pick_regions(doc, terms(product_type, state["section_info"]["title"]))
+        facts: list[dict] = []
+        if regions:
+            images = tuple(Image(doc.png(r.page, 130, r.clip), f"{doc.sha256}:{r.page}:{r.clip}") for r in regions)
+            pictures = "\n".join(f"Picture {i}: page {r.page}" for i, r in enumerate(regions, 1))
+            ask = f"The product: {describe(state['product'])}\nSpec section: {title(state)}\n{pictures}"
+            reply = await self._models.ask(Request("drawings", prompt("drawings"), ask, DrawingFacts, images=images))
+            facts = [f.model_dump() for f in reply.value.facts if find_quote(doc, f.page, f.quote)]
+        tell(step="drawings", state="done", note=f"{len(facts)} facts from {len(regions)} places in the drawings")
+        return {"drawing_facts": facts}
+
     async def scope(self, state: Review) -> dict:
         tell(step="scope", state="start")
         listed = [Requirement(**r) for r in state["listed"]]
@@ -170,7 +191,12 @@ class Steps:
         """One checker per requirement: all of them the first time, then only the ones that must look again."""
         again = state.get("retry") or {}
         chosen = [r for r in state["requirements"] if r["id"] in again] if again else state["requirements"]
-        return [Send("check", self._task(state, r, feedback=again.get(r["id"], ""))) for r in chosen]
+        makers = [f"{r['clause']}: {r['text']}" for r in state["requirements"] if r["kind"] == Kind.MANUFACTURER]
+        return [
+            Send("check", self._task(state, r, feedback=again.get(r["id"], ""),
+                                     makers=makers if r["kind"] == Kind.MANUFACTURER else []))
+            for r in chosen
+        ]  # fmt: skip
 
     @staticmethod
     def _task(state: Review, requirement: dict, **more: Any) -> dict:
@@ -186,6 +212,8 @@ class Steps:
         attempt = previous.get("attempts", 0) + 1
         tell(step="check", state="start", id=need.id, attempt=attempt)
         parts = [f"Submitted: {describe(task['product'])}", f"Spec section {title(task)}", about(need)]
+        if len(task["makers"]) > 1:
+            parts.append("All clauses of this section about makers and substitutions:\n" + "\n".join(task["makers"]))
         if facts := task.get("drawing_facts"):
             lines = "\n".join(f"- page {f['page']}: {f['fact']}" for f in facts)
             parts.append(f"What the drawings say about this product:\n{lines}")
@@ -243,7 +271,7 @@ class Steps:
             expected=answer.expected_on_data_sheet, reason=answer.reason, citations=citations, attempts=attempt,
             by_numbers=by_numbers is not None and not problem,
         )  # fmt: skip
-        finding.critical = is_critical(finding, need, wrong_document(task["product"]))
+        finding.critical = is_critical(finding, need)
         return finding, problem
 
     @staticmethod
@@ -315,9 +343,8 @@ class Steps:
             elif verdict.get("verdict") == "downgrade":
                 was_a_claim = finding.status is not Status.CANNOT_VERIFY
                 lowered = finding.model_copy(update={"status": Status.CANNOT_VERIFY, "reason": verdict["reason"]})
-                wrong = wrong_document(state["product"])
                 # A failure that turned out unproven must still hold up approval.
-                lowered.critical = finding.status is Status.NOT_MET or is_critical(lowered, needs[id], wrong)
+                lowered.critical = finding.status is Status.NOT_MET or is_critical(lowered, needs[id])
                 if was_a_claim:
                     lowered.flagged = f"First marked {finding.status}: {finding.reason}"
                 findings[id] = lowered
@@ -372,13 +399,13 @@ def sort_clauses(clauses: list[Clause], labels: dict[str, Label]) -> tuple[list[
                 latest[c.clause] = parent
                 continue
             kind = "manufacturer" if re.search(r"manufactur|basis of design", c.context, re.I) else "material"
-        if kind == "heading":
-            following = [k for k in clauses if k.clause.startswith(f"{c.clause}.")]
-            if any(k.id in labels and labels[k.id].kind == "part_of_parent" for k in following):
-                names = re.search(r"manufactur|basis of design|products? by", c.text, re.I)
-                kind = "manufacturer" if names else "material"
-            else:
-                continue
+        below = [k for k in clauses if k.clause.startswith(f"{c.clause}.")]
+        joined = any(k.id in labels and labels[k.id].kind == "part_of_parent" for k in below)
+        if joined and kind == "heading":
+            names = re.search(r"manufactur|basis of design|products? by", c.text, re.I)
+            kind = "manufacturer" if names else "material"
+        elif kind == "heading" or below and not joined and c.text.rstrip().endswith(":"):
+            continue  # it only introduces the clauses below, and those are judged one by one
         name = label.name if label else " ".join(c.text.split()[:5])
         if Kind(kind) not in CHECKED_KINDS:
             left_out[c.id] = {"clause": c.clause, "name": name, "why": WHY_NOT_CHECKED[Kind(kind)]}
@@ -411,9 +438,9 @@ def wrong_document(product: dict) -> str:
     return "" if product["document_type"] == "data_sheet" else product["document_name"]
 
 
-def is_critical(finding: Finding, need: Requirement, wrong: str) -> bool:
+def is_critical(finding: Finding, need: Requirement) -> bool:
     """Missing data holds up approval when a data sheet should have had it."""
-    return finding.status is Status.CANNOT_VERIFY and need.measurable and (finding.expected or bool(wrong))
+    return finding.status is Status.CANNOT_VERIFY and need.measurable and finding.expected
 
 
 def worth_a_second_look(finding: Finding, need: Requirement) -> bool:

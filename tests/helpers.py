@@ -32,3 +32,21 @@ def write_scan(path: Path, text: str) -> Path:
     page.insert_image(page.rect, pixmap=picture)
     pdf.save(path)
     return path
+
+
+class Script:
+    """Stands in for every model. Give it one function per step; it remembers what it was asked."""
+
+    def __init__(self, **steps):
+        self.steps = steps
+        self.asked: list = []
+
+    async def complete(self, model, effort, request):
+        from submittal_review.llm import Reply, Usage
+
+        self.asked.append(request)
+        value = self.steps[request.role](request)
+        return Reply(request.schema.model_validate(value), model, Usage(100, 10), 0.01, 0.001)
+
+    def count(self, role: str) -> int:
+        return sum(r.role == role for r in self.asked)

@@ -1,3 +1,4 @@
+import asyncio
 import json
 from types import SimpleNamespace
 
@@ -160,6 +161,23 @@ async def test_a_bad_answer_is_asked_for_once_more_and_a_refusal_is_not():
     with pytest.raises(ModelError):
         await Models(settings(), provider=script).ask(ASK)
     assert len(script.asked) == 1
+
+
+async def test_the_first_call_fills_the_cache_before_its_siblings_start():
+    order = []
+
+    class Slow:
+        async def complete(self, model, effort, request):
+            order.append(("start", request.prompt))
+            await asyncio.sleep(0.01)
+            order.append(("end", request.prompt))
+            return Reply(Verdict(status="x"), model)
+
+    models = Models(settings(), provider=Slow())
+    calls = [Request("check", "s", str(n), Verdict, shared="x" * 5000) for n in range(3)]
+    await asyncio.gather(*map(models.ask, calls))
+    assert order[:2] == [("start", "0"), ("end", "0")]
+    assert {what for what, _ in order[2:4]} == {"start"}  # then the others together
 
 
 async def test_spending_stops_at_the_cap_and_calls_are_written_down(tmp_path):

@@ -60,6 +60,28 @@ def eval_benchmark(setup: Setup = "graph", repeat: Repeat = 1, parallel: Paralle
     _evaluate("benchmark", benchmark.cases(settings().cache_dir, level), setup, repeat, parallel, tag, only, local)
 
 
+@app.command()
+def gate(
+    record: Annotated[bool, typer.Option("--record", help="Ask the models again and keep their answers")] = False,
+    accept: Annotated[bool, typer.Option("--accept", help="Make this score the new one to beat")] = False,
+    local: Local = False,
+) -> None:
+    """Replay the recorded cases. Fails when a change makes the reviews worse."""
+    from submittal_review.evals import gate as gates
+
+    chosen = settings().use_claude_cli() if local else settings()
+    card, results = asyncio.run(gates.run(chosen, record=record))
+    for r in results:
+        typer.echo(f"{r.case_id:18} {r.error or r.outcome}")
+    typer.echo(card.model_dump_json(indent=1))
+    if accept and not card.errors:
+        gates.save_baseline(card)
+    found = gates.problems(card, results)
+    for problem in found:
+        typer.echo(f"BLOCKED: {problem}", err=True)
+    raise typer.Exit(1 if found else 0)
+
+
 def _evaluate(name, cases, setup, repeat, parallel, tag, only, local) -> None:
     from submittal_review.evals.run import run_set, table
 
@@ -80,7 +102,11 @@ def _runner(setup: str, chosen: Settings):
         _, _, rest = chosen.model_mid.partition(":")
         model, _, _ = rest.partition("/")
         return lambda case, repeat: single_agent.run(case, model, "medium", repeat=repeat)
-    raise typer.BadParameter(f"Unknown setup {setup!r}")
+    from submittal_review.evals import graph_runner
+
+    if setup not in graph_runner.SETUPS:
+        raise typer.BadParameter(f"Unknown setup {setup!r}. Use single, {', '.join(graph_runner.SETUPS)}")
+    return graph_runner.runner(setup, chosen)
 
 
 if __name__ == "__main__":

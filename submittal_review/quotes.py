@@ -24,27 +24,40 @@ def find_quote(doc: Document, page: int, quote: str) -> list[Box]:
     """One box per line of the quote, as fractions of the page. Empty when the quote is not there."""
     if not 1 <= page <= doc.page_count:
         return []
-    pieces = [p for p in re.split(r"\.{3,}|\u2026", quote) if _key(p)]
-    if not pieces or sum(len(_key(p)) for p in pieces) < SHORTEST:
+    pieces = _pieces(quote)
+    if not pieces:
         return []
+    # A table can be stored by column and read by row, so both orders count.
+    for words in (doc.words(page), [w for row in doc.rows(page) for w in row]):
+        if found := _find(pieces, [_key(w[4]) for w in words]):
+            return _boxes(doc, page, [words[i] for i in found])
+    return []
 
-    words = doc.words(page)
-    joined, owner = "", []  # owner[i] is the index of the word that letter i came from
-    for i, word in enumerate(words):
-        key = _key(word[4])
-        joined += key
-        owner += [i] * len(key)
 
+def quote_in_text(text: str, quote: str) -> bool:
+    """The same test against plain text, for pages that were read from a picture."""
+    pieces = _pieces(quote)
+    return bool(pieces and _find(pieces, [_key(w) for w in text.split()]))
+
+
+def _pieces(quote: str) -> list[str]:
+    pieces = [key for part in re.split(r"\.{3,}|\u2026", quote) if (key := _key(part))]
+    return pieces if sum(map(len, pieces)) >= SHORTEST else []
+
+
+def _find(pieces: list[str], words: list[str]) -> list[int]:
+    """Which words the pieces cover, in order. Empty unless every piece is there."""
+    joined = "".join(words)
+    owner = [i for i, word in enumerate(words) for _ in word]  # the word each letter came from
     found: list[int] = []
     start = 0
     for piece in pieces:
-        key = _key(piece)
-        at = _whole_match(joined, owner, key, start)
+        at = _whole_match(joined, owner, piece, start)
         if at < 0:
             return []
-        found += sorted(set(owner[at : at + len(key)]))
-        start = at + len(key)
-    return _boxes(doc, page, [words[i] for i in found])
+        start = at + len(piece)
+        found += sorted(set(owner[at:start]))
+    return found
 
 
 def _whole_match(text: str, owner: list[int], key: str, start: int) -> int:

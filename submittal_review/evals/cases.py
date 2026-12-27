@@ -30,6 +30,7 @@ class Case(BaseModel):
     expected_findings: list[Expected] | None = None  # None when only the benchmark's own scorer may look
     requirement_clauses: list[str] | None = None
     task_dir: Path | None = None  # benchmark cases only
+    read_drawings: bool = False  # look at the drawings whatever the setup says
 
 
 class CaseResult(BaseModel):

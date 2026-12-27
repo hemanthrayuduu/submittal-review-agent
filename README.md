@@ -12,7 +12,7 @@ outcomes. A person decides. It never sends anything.
 
 ## What it scores
 
-RESULTS_TABLE
+_The final code is being measured. The table goes here when it is done._
 
 ## How it works
 

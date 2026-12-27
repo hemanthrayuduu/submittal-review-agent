@@ -74,6 +74,7 @@ export function ReviewScreen({ review }: { review: Review }) {
   }, true);
 
   async function approve() {
+    if (mode) { setError("Save or cancel the change you have open first."); return; }
     const list = Object.values(actions);
     const problem = approvalProblem(reviewer, list);
     if (problem) { setError(problem); return; }
@@ -120,7 +121,7 @@ export function ReviewScreen({ review }: { review: Review }) {
       ) : (
         <div className="review-body">
           <aside className="review-left" aria-label="Findings">
-            <FindingList groups={groups} tab={tab} onTab={(g) => { setTab(g); const f = groups[g][0]; if (f) select(f.requirement_id); }} selected={selected} onSelect={select} actions={shown} />
+            <FindingList groups={groups} tab={tab} onTab={(g) => { setTab(g); const f = groups[g][0]; if (f) select(f.requirement_id); else { setSelected(null); setMode(null); } }} selected={selected} onSelect={select} actions={shown} />
             <p className="small muted keys">Keys: j and k move, a agree, e edit, d dismiss.</p>
           </aside>
           <section className="review-right">

@@ -68,14 +68,17 @@ resource database 'Microsoft.DBforPostgreSQL/flexibleServers@2024-08-01' = {
     properties: { value: 'VECTOR', source: 'user-override' }
   }
 
+  // The server takes one change at a time, so these follow each other.
   // This range means "from inside Azure". The password and TLS still apply.
   resource fromAzure 'firewallRules' = {
     name: 'azure'
+    dependsOn: [extensions]
     properties: { startIpAddress: '0.0.0.0', endIpAddress: '0.0.0.0' }
   }
 
   resource reviews 'databases' = {
     name: 'reviews'
+    dependsOn: [fromAzure]
   }
 }
 

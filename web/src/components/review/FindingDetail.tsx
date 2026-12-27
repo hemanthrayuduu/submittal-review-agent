@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Action, Citation, Doc, Finding, Highlight, Review } from "../../api";
 import { getHighlights } from "../../client";
 import { DocPane } from "../pdf/DocPane";
@@ -19,6 +19,9 @@ export function FindingDetail({ review, finding, action, readOnly, mode, setMode
   onSave: (a: Action) => void;
   onUndo: () => void;
 }) {
+  // Agreeing replaces the button that had the focus. Put it on the new finding, so a keyboard keeps its place.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (document.activeElement === document.body) heading.current?.focus({ preventScroll: true }); }, []);
   const [highlights, setHighlights] = useState<Highlight[]>([]);
   const [hlProblem, setHlProblem] = useState("");
   useEffect(() => {
@@ -48,7 +51,7 @@ export function FindingDetail({ review, finding, action, readOnly, mode, setMode
       <header className="detail-head">
         <div>
           <div className="clause">Clause {finding.clause}</div>
-          <h2>{finding.name}</h2>
+          <h2 ref={heading} tabIndex={-1}>{finding.name}</h2>
         </div>
         <StatusBadge status={finding.status} />
       </header>

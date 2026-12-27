@@ -2,7 +2,10 @@ import { useEffect, useRef } from "react";
 
 export interface Keys { next: () => void; prev: () => void; agree: () => void; edit: () => void; dismiss: () => void }
 
-/** j/k and arrows move, a agrees, e edits, d dismisses. Never while typing, and never with a modifier held. */
+/**
+ * j and k move, a agrees, e edits, d dismisses. Never while typing, and never with a modifier held.
+ * A key held down only moves: agreeing also moves on, so a held "a" would agree with findings nobody read.
+ */
 export function useReviewKeys(keys: Keys, enabled: boolean) {
   const ref = useRef(keys);
   ref.current = keys;
@@ -12,12 +15,10 @@ export function useReviewKeys(keys: Keys, enabled: boolean) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], dialog[open]") !== null)) return;
-      const arrow = e.key === "ArrowDown" || e.key === "ArrowUp";
-      // Arrows belong to scrolling when a document or a tab list has focus.
-      if (arrow && t && t.closest(".doc-view, [role='tablist']")) return;
       const k = ref.current;
-      if (e.key === "j" || e.key === "ArrowDown") k.next();
-      else if (e.key === "k" || e.key === "ArrowUp") k.prev();
+      if (e.key === "j") k.next();
+      else if (e.key === "k") k.prev();
+      else if (e.repeat) return;
       else if (e.key === "a") k.agree();
       else if (e.key === "e") k.edit();
       else if (e.key === "d") k.dismiss();

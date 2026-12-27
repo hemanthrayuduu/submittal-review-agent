@@ -28,6 +28,7 @@ export function ActionPanel({ finding, action, mode, setMode, onAgree, onSave, o
   useEffect(() => {
     if (!mode) return;
     setReason(action && action.action === mode ? action.reason ?? "" : "");
+    if (mode === "edit" && action?.action === "edit" && action.status) setStatus(action.status);
     setProblem("");
     input.current?.focus();
   }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps

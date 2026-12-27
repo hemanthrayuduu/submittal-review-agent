@@ -12,13 +12,15 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never PATH=/app/
     FASTEMBED_CACHE_PATH=/opt/models SUBMITTAL_DATA_DIR=/data
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
+RUN useradd --uid 10001 --create-home app && mkdir /data /opt/models && chown app /data /opt/models
 # The search model is part of the image, so the app never has to download anything while it runs.
+USER app
 RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5')"
+USER root
 COPY submittal_review submittal_review
 COPY results results
 RUN uv sync --locked --no-dev --no-editable
 COPY --from=web /web/dist web/dist
-RUN useradd --uid 10001 app && mkdir /data && chown app /data
 USER app
 VOLUME /data
 EXPOSE 8000

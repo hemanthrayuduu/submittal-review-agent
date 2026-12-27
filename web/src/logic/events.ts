@@ -87,7 +87,7 @@ export function foldEvent(prev: RunState, ev: ReviewEvent): RunState {
       for (const x of STEPS) if (s.steps[x.step] === "running") s.steps[x.step] = "stopped";
     }
     if (ev.state === "start") { s.stopped = false; s.error = ""; }
-    if (ev.state === "error") s.error = ev.note || "The run failed.";
+    if (ev.state === "error") s.error = ev.reason || ev.note || "The run failed.";
     if (ev.state === "done") s.finished = true;
     return s;
   }

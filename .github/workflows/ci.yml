@@ -76,20 +76,20 @@ jobs:
           persist-credentials: false
       - run: docker build --tag submittal-review .
       # Built and started, never pushed anywhere.
-      - name: The image starts, makes its tables and answers
+      - name: The image starts, reads a spec and can search it
         run: |
           docker network create review
           docker run --detach --name db --network review --env POSTGRES_PASSWORD=test \
             pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
           docker run --detach --name app --network review --publish 8000:8000 --restart on-failure:10 \
             --env SUBMITTAL_DATABASE_URL=postgresql://postgres:test@db:5432/postgres submittal-review
-          for _ in $(seq 40); do
-            if curl --fail --silent http://127.0.0.1:8000/api/health; then
-              curl --fail --silent http://127.0.0.1:8000/ | grep --quiet '<div id="root"'
-              curl --fail --silent http://127.0.0.1:8000/api/projects
-              exit 0
-            fi
-            sleep 2
-          done
-          docker logs app
-          exit 1
+          trap 'docker logs app' ERR
+          app=http://127.0.0.1:8000
+          timeout 90 sh -c "until curl --fail --silent $app/api/health; do sleep 2; done"
+          test "$(docker exec app id -u)" = 10001
+          curl --fail --silent $app/ | grep --quiet '<div id="root"'
+          project=$(curl --fail --silent --form-string name=smoke --form spec=@gate/spec.pdf $app/api/projects | jq --raw-output .id)
+          curl --fail --silent "$app/api/projects/$project/sections" | grep --quiet '09 65 19'
+          # Every page gets its meaning stored: the search model loads and runs as the app's own user.
+          pages='docker exec db psql --username postgres --tuples-only --no-align --command "SELECT count(meaning) FROM pages"'
+          timeout 60 sh -c "until [ \"\$($pages)\" = 6 ]; do sleep 2; done"

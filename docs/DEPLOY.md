@@ -23,7 +23,7 @@ az group create --name submittal-review --location eastus
 
 # 1. Everything except the app. The registry has to exist before an image can go in it.
 read -rs DB_PASSWORD && read -rs ANTHROPIC_API_KEY
-MY_IP="$(curl -s https://api.ipify.org)/32"
+MY_IP="$(curl -4 -s https://api.ipify.org)/32"
 az deployment group create --resource-group submittal-review --template-file infra/main.bicep \
   --parameters allowedCidr="$MY_IP" databasePassword="$DB_PASSWORD" anthropicApiKey="$ANTHROPIC_API_KEY"
 

@@ -20,7 +20,8 @@ export function DocPane({ reviewId, doc, title, citations, highlights, empty, pa
 }) {
   const url = fileUrl(reviewId, doc);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""); // the document did not open
+  const [drawError, setDrawError] = useState(""); // this page did not draw. Another page may
   const [page, setPage] = useState(citations[0]?.page ?? 1);
   const [zoomIdx, setZoomIdx] = useState(2);
   const [laidOut, setLaidOut] = useState(0);
@@ -52,7 +53,8 @@ export function DocPane({ reviewId, doc, title, citations, highlights, empty, pa
 
   const total = pdf?.numPages ?? pages;
   const go = (p: number) => setPage(Math.min(Math.max(1, p), Math.max(1, total)));
-  const onError = useCallback((m: string) => setError(m), []);
+  const onError = useCallback((m: string) => setDrawError(m), []);
+  useEffect(() => { setDrawError(""); }, [page, pdf]);
   const here = highlights.filter((h) => h.page === page);
   const boxes = here.flatMap((h) => h.boxes);
 
@@ -112,7 +114,7 @@ export function DocPane({ reviewId, doc, title, citations, highlights, empty, pa
         </div>
       )}
       <div className="doc-view" ref={view} tabIndex={0} role="region" aria-label={`${title}, page ${page}`}>
-        {error ? <p className="form-error pad">{error}</p> : !pdf ? <Loading what="Opening document" /> : (
+        {error || drawError ? <p className="form-error pad">{error || drawError}</p> : !pdf ? <Loading what="Opening document" /> : (
           <PdfPage doc={pdf} pageNumber={page} width={Math.max(120, Math.floor(width * zoom))} onError={onError} onSized={onSized}>
             {boxes.map((b, i) => (
               <div

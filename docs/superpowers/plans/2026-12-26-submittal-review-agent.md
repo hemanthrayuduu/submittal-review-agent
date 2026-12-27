@@ -168,8 +168,8 @@ Six screens from the spec against the API above. PDF.js page with highlight boxe
 
 **Files:** Create `.github/workflows/ci.yml`, `Dockerfile`, `infra/main.bicep`, `docs/DEPLOY.md`.
 
-- [ ] CI runs lint, tests against a real Postgres service, the gate, the web build and the image build. All green on GitHub.
-- [ ] `demo/bad-prompt` branch: a harmful prompt change, recorded honestly. Its CI run is red at the gate. Keep the link.
+- [x] CI runs lint, tests against a real Postgres service, the gate, the web build and the image build. All green on GitHub.
+- [x] `demo/bad-prompt` branch: a harmful prompt change, recorded honestly. Its CI run is red at the gate. Keep the link.
 
 ### Task 15: Live measurements and README
 

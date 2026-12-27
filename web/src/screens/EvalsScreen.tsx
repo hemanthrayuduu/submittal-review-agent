@@ -4,7 +4,7 @@ import { getEvals } from "../client";
 import { Meter } from "../components/Meter";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useAsync } from "../components/useAsync";
-import { bySet, spreadOf, type NumKey } from "../logic/evals";
+import { bySet, missedText, spreadOf, type NumKey } from "../logic/evals";
 import { duration, formatDay, money, percent, plural } from "../logic/format";
 
 const SET_LABEL = { gate: "Gate set", benchmark: "Benchmark set", practice: "Practice set" } as const;
@@ -109,7 +109,7 @@ export function EvalsScreen() {
                 {r.overall.missed.length === 0 ? <p className="muted">No missed cases.</p> : (
                   <>
                     <p className="small muted">{plural(r.overall.missed.length, "case")} missed</p>
-                    <ul className="missed">{r.overall.missed.map((m, j) => <li key={j}>{m}</li>)}</ul>
+                    <ul className="missed">{r.overall.missed.map((m, j) => <li key={j}>{missedText(m)}</li>)}</ul>
                   </>
                 )}
               </section>

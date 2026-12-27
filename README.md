@@ -12,7 +12,25 @@ outcomes. A person decides. It never sends anything.
 
 ## What it scores
 
-_The final code is being measured. The table goes here when it is done._
+Against a plain agent: Claude Sonnet 5.6, which also does most of the reading in this tool, with the same files, one prompt
+and none of the steps below.
+
+| | Practice, plain agent | Practice, this tool | AEC-Bench, plain agent | AEC-Bench, this tool |
+| --- | ---: | ---: | ---: | ---: |
+| **False approvals** | **0 of 10** | **0 of 10** | **0 of 20** | **1 of 20** |
+| Right outcome | 50% | 70% | 53% | 53% |
+| Benchmark's own score | n/a | n/a | 16% | 28% |
+| Expected problems found | 58% | 73% | n/a | n/a |
+| Objections that were expected | 7% | 30% | n/a | n/a |
+| Evidence on the labelled page | n/a | 92% | n/a | n/a |
+| Cost per review | $0.19 | $0.36 | $0.28 | $0.73 |
+| Time per review | 32 s | 70 s | 42 s | 97 s |
+
+**It names the actual problems better than a plain agent, at two to three times the cost. It does not pick the overall
+outcome better on the benchmark, and there it let one bad submittal through, which the plain agent did not.**
+[What it still gets wrong](docs/FAILURES.md) explains that case and the others.
+
+These are single runs. One benchmark case is worth almost three points, so small differences mean nothing yet.
 
 ## How it works
 
@@ -70,8 +88,10 @@ beside recall, because the benchmark does not punish false alarms and a reviewer
 
 ## What it does not do
 
-- **It is too strict.** Every practice case it got wrong was a good product it would have sent back or rejected, never
-  a bad one it let through. Expect false alarms: about two of every three objections are not in the expected answers.
+- **It can approve a sheet that says too little.** It let one of 20 bad benchmark submittals through. Many small gaps do
+  not add up in its rules, so read the open points before you confirm an approval.
+- **It is too strict with good products.** On the benchmark it sent back 13 of 16 acceptable ones. On the practice set,
+  about seven of every ten objections are not in the expected answers.
 - **It reads clauses literally.** A spec asks for an ASME Section VIII stamp on a water heater, the sheet shows the HLW
   stamp such heaters normally carry, and the tool says "not met". An engineer would usually accept it.
 - **It cannot know what the drawings schedule** unless the drawings step is on. A clause such as "as scheduled" ends as
@@ -83,7 +103,7 @@ beside recall, because the benchmark does not punish false alarms and a reviewer
 - **One person at a time.** Opening a very large spec takes a few seconds, and the server does nothing else meanwhile.
 - **OpenAI models** can be chosen in the settings, but that path has only been tested against a stand-in, never live.
 
-The cases it still gets wrong are listed one by one in [results](results) and on the Scores screen.
+[What it still gets wrong](docs/FAILURES.md) goes through the misses.
 
 ## Layout
 

@@ -1,0 +1,59 @@
+{
+ "name": "This tool",
+ "set": "benchmark",
+ "setup": "graph",
+ "written": "2026-12-27 01:43",
+ "overall": {
+  "cases": 36,
+  "errors": 0,
+  "false_approvals": 1,
+  "bad_products": 20,
+  "false_approval_rate": 0.05,
+  "outcome_accuracy": 0.5278,
+  "finding_recall": null,
+  "finding_precision": null,
+  "same_article_recall": null,
+  "requirement_recall": null,
+  "evidence_on_page": null,
+  "official_score": 0.2778,
+  "cost_per_review": 0.7267,
+  "seconds_per_review": 96.9,
+  "missed": [
+   "easy-approved-accessories: expected approved, got rejected",
+   "easy-approved-painting: expected approved, got revise_and_resubmit",
+   "easy-equal-accessories: expected approved_as_noted, got rejected",
+   "hard-approved-hardware: expected approved, got revise_and_resubmit",
+   "hard-approved-panelboard: expected approved, got revise_and_resubmit",
+   "hard-approved-vrf: expected approved_as_noted, got rejected",
+   "hard-equal-hardware: expected approved_as_noted, got revise_and_resubmit",
+   "hard-equal-panelboard: expected approved_as_noted, got rejected",
+   "hard-rejected-hardware: expected rejected, got revise_and_resubmit",
+   "hard-rr-hardware: expected revise_and_resubmit, got approved",
+   "medium-approved-firestop: expected approved, got revise_and_resubmit",
+   "medium-approved-watercloset: expected approved, got revise_and_resubmit",
+   "medium-approved-windows: expected approved, got revise_and_resubmit",
+   "medium-equal-firestop: expected approved_as_noted, got revise_and_resubmit",
+   "medium-equal-watercloset: expected approved_as_noted, got rejected",
+   "medium-rejected2-windows: expected rejected, got revise_and_resubmit",
+   "medium-rr-windows: expected revise_and_resubmit, got rejected"
+  ]
+ },
+ "repeats": [
+  {
+   "cases": 36,
+   "errors": 0,
+   "false_approvals": 1,
+   "bad_products": 20,
+   "false_approval_rate": 0.05,
+   "outcome_accuracy": 0.5278,
+   "finding_recall": null,
+   "finding_precision": null,
+   "same_article_recall": null,
+   "requirement_recall": null,
+   "evidence_on_page": null,
+   "official_score": 0.2778,
+   "cost_per_review": 0.7267,
+   "seconds_per_review": 96.9
+  }
+ ]
+}

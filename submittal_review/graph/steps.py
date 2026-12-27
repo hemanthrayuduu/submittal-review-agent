@@ -197,18 +197,17 @@ class Steps:
         """One checker per requirement: all of them the first time, then only the ones that must look again."""
         again = state.get("retry") or {}
         chosen = [r for r in state["requirements"] if r["id"] in again] if again else state["requirements"]
-        makers = [f"{r['clause']}: {r['text']}" for r in state["requirements"] if r["kind"] == Kind.MANUFACTURER]
-        return [
-            Send("check", self._task(state, r, feedback=again.get(r["id"], ""),
-                                     makers=makers if r["kind"] == Kind.MANUFACTURER else []))
-            for r in chosen
-        ]  # fmt: skip
+        return [Send("check", self._task(state, r, feedback=again.get(r["id"], ""))) for r in chosen]
 
     @staticmethod
     def _task(state: Review, requirement: dict, **more: Any) -> dict:
         """What one checker or critic needs to know."""
         task = {k: state.get(k) for k in ("spec_path", "submittal_path", "drawings_path", "section_info", "product")}
         task |= {"transcripts": state.get("transcripts"), "drawing_facts": state.get("drawing_facts")}
+        # Whether other makers are allowed decides how a different design is judged, so everyone gets to see it.
+        task["makers"] = [
+            f"{r['clause']}: {r['text']}" for r in state["requirements"] if r["kind"] == Kind.MANUFACTURER
+        ]
         previous = (state.get("findings") or {}).get(requirement["id"])
         return task | {"requirement": requirement, "previous": previous} | more
 
@@ -217,9 +216,7 @@ class Steps:
         previous = task.get("previous") or {}
         attempt = previous.get("attempts", 0) + 1
         tell(step="check", state="start", id=need.id, attempt=attempt)
-        parts = [f"Submitted: {describe(task['product'])}", f"Spec section {title(task)}", about(need)]
-        if len(task["makers"]) > 1:
-            parts.append("All clauses of this section about makers and substitutions:\n" + "\n".join(task["makers"]))
+        parts = context(task, need)
         if facts := task.get("drawing_facts"):
             lines = "\n".join(f"- page {f['page']}: {f['fact']}" for f in facts)
             parts.append(f"What the drawings say about this product:\n{lines}")
@@ -310,10 +307,8 @@ class Steps:
         need, finding = Requirement(**task["requirement"]), Finding(**task["previous"])
         tell(step="critique", state="start", id=need.id)
         quoted = "\n".join(f'- page {c.page}: "{c.quote}"' for c in finding.citations if c.doc == "submittal")
-        ask = (
-            f"Submitted: {describe(task['product'])}\n\nSpec section {title(task)}\n\n{about(need)}\n\n"
-            f"The reviewer said: {finding.status}\nReason: {finding.reason}\nQuotes:\n{quoted or '- none'}"
-        )
+        said = f"The reviewer said: {finding.status}\nReason: {finding.reason}\nQuotes:\n{quoted or '- none'}"
+        ask = "\n\n".join([*context(task, need), said])
         try:
             reply = await self._models.ask(
                 Request("critique", prompt("critique"), ask, Critique, shared=self._shared(task, need))
@@ -459,6 +454,15 @@ def title(state: dict) -> str:
 def about(need: Requirement) -> str:
     where = f"\nIt sits under: {need.context}" if need.context else ""
     return f"Requirement {need.clause}, {need.name} ({need.kind}){where}\nText: {need.text}"
+
+
+def context(task: dict, need: Requirement) -> list[str]:
+    """What the first and the second reader both get to know, apart from the submittal itself."""
+    makers = "\n".join(task["makers"]) or "Nothing. No maker is named, so any maker's product may be submitted."
+    return [
+        f"Submitted: {describe(task['product'])}", f"Spec section {title(task)}", about(need),
+        f"What this section says about makers and substitutions:\n{makers}",
+    ]  # fmt: skip
 
 
 def wrong_document(product: dict) -> str:

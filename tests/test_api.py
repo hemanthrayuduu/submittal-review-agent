@@ -2,6 +2,7 @@ import json
 import threading
 import time
 
+import psycopg
 import pymupdf
 import pytest
 from fastapi.testclient import TestClient
@@ -15,8 +16,6 @@ from submittal_review.llm import ModelError
 @pytest.fixture
 def serve(db_settings, tmp_path, database_url):
     """Start the app with a scripted model. Can be called again to act out a restart."""
-    import psycopg
-
     from submittal_review.db import SCHEMA
 
     with psycopg.connect(database_url, autocommit=True) as db:
@@ -164,7 +163,7 @@ def test_a_stopped_review_goes_on_where_it_was(serve, files):
     assert asked.count("2.02.A") == 1
 
 
-def test_a_review_cut_off_by_a_crash_can_be_continued_after_a_restart(serve, files):
+def test_a_review_cut_off_by_a_crash_can_be_continued_after_a_restart(serve, files, database_url):
     first = serve(slow_script(threading.Event()))
     review = new_review(first, new_project(first, files), files)
     for _ in range(300):
@@ -172,6 +171,8 @@ def test_a_review_cut_off_by_a_crash_can_be_continued_after_a_restart(serve, fil
             break
         time.sleep(0.02)
     first.__exit__(None, None, None)
+    with psycopg.connect(database_url, autocommit=True) as db:  # a crash leaves the row as it was
+        db.execute("UPDATE reviews SET status = 'running' WHERE id = %s", (review,))
     fake = script()
     second = serve(fake)
     assert second.get(f"/api/reviews/{review}").json()["status"] == "stopped"
@@ -249,6 +250,7 @@ def test_unknown_things_are_a_plain_404(serve, files, tmp_path):
     (tmp_path / "secret.txt").write_text("no")
     assert "screens" in client.get("/reviews/abc").text
     assert "no" not in client.get("/..%2Fsecret.txt").text
+    assert client.get("/a%00b").status_code == 404
 
 
 def test_searching_a_document_of_the_review(serve, files):
@@ -267,3 +269,34 @@ def test_scorecards_are_listed(serve, tmp_path):
     (tmp_path / "results").mkdir()
     (tmp_path / "results" / "a.json").write_text('{"name": "a"}')
     assert serve(results_dir=tmp_path / "results").get("/api/evals").json() == [{"name": "a"}]
+
+
+def test_an_upload_that_is_far_too_large_is_refused_before_it_is_taken_in(serve):
+    client = serve(max_upload_mb=0.01)
+    form = {"Content-Type": "multipart/form-data; boundary=x"}
+    huge = client.post("/api/projects", content=b"--x", headers=form | {"Content-Length": "999999999"})
+    assert huge.status_code == 413 and "larger than" in huge.json()["detail"]
+
+    def pieces():
+        yield b"--x"
+
+    unknown = client.post("/api/projects", content=pieces(), headers=form)  # sent in chunks, with no length given
+    assert unknown.status_code == 411
+
+
+def test_a_review_that_cannot_even_start_does_not_stay_running(serve, files, monkeypatch):
+    client = serve()
+    project = new_project(client, files)
+
+    from submittal_review.llm import Models
+
+    first = iter([RuntimeError("no")])
+
+    def broken_once(*args, **more):
+        if error := next(first, None):
+            raise error
+        return Models(*args, **more)
+
+    monkeypatch.setattr("submittal_review.api.runs.Models", broken_once)
+    review = new_review(client, project, files)
+    assert "went wrong" in wait(client, review, "failed")["error"]

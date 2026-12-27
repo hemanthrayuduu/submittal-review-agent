@@ -70,8 +70,9 @@ class _Open:
 
 
 class SpecBook:
-    def __init__(self, doc: Document):
-        self.doc = doc
+    def __init__(self, doc: Document, transcripts: dict[str, str] | None = None):
+        """`transcripts` is the text of pages that are only pictures, by page number."""
+        self.doc, self._transcripts = doc, transcripts or {}
         self._lines: dict[int, list[str]] = {}
         self.sections = self._find_sections()
 
@@ -88,7 +89,8 @@ class SpecBook:
 
     def _page_lines(self, page: int) -> list[str]:
         if page not in self._lines:
-            raw = (re.sub(r"\s+", " ", line).strip() for line in self.doc.text(page).split("\n"))
+            text = self._transcripts.get(str(page)) or self.doc.text(page)
+            raw = (re.sub(r"\s+", " ", line).strip() for line in text.split("\n"))
             self._lines[page] = [line for line in raw if line]
         return self._lines[page]
 

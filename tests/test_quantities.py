@@ -50,6 +50,12 @@ def test_code_can_settle_it(required, rule, submitted, expected):
         ("2 x 4 ft", "equal", "2 x 2 ft"),  # more than one number and no rule for them
         ("10 widgets", "min", "12 widgets"),
         ("4000 psi at 28 days", "min", "3000 psi at 7 days"),
+        ("-40 degF", "max", "40 degF"),  # a minus is easy to lose, so code leaves it to the readers
+        ("40 degF", "min", "\u221240 degF"),
+        ("-20 to 40 degF", "range", "30 degF"),
+        ("5 psi", "min", "<5 psi"),  # a bound is not a value
+        ("5 psi", "min", "\u2264 5 psi"),
+        ("0.5 inch", "equal", "\u00b10.5 inch"),
     ],
 )
 def test_code_does_not_guess(required, rule, submitted):

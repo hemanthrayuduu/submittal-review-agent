@@ -44,8 +44,8 @@
 - `documents.py`: `Document.open(path: Path) -> Document` with `.sha256`, `.page_count`, `.text(page: int) -> str` (1-based), `.is_scanned(page) -> bool`, `.png(page, dpi=110, clip=None) -> bytes`. Raises `DocumentError` for a non-PDF, an encrypted file, or one over the size or page cap.
 - `quotes.py`: `find_quote(doc, page, quote) -> list[Rect]` (empty when absent), `Rect` is `(x0, y0, x1, y1)` as fractions of the page.
 
-- [ ] Tests: quote over a line break, hyphenated word, curly quotes, wrong page gives `[]`, a quote under 4 characters gives `[]`; scanned page detected; encrypted and non-PDF rejected.
-- [ ] Implement, run `uv run pytest tests/test_documents.py tests/test_quotes.py`, expect all pass. Commit.
+- [x] Tests: quote over a line break, hyphenated word, curly quotes, wrong page gives `[]`, a quote under 4 characters gives `[]`; scanned page detected; encrypted and non-PDF rejected.
+- [x] Implement, run `uv run pytest tests/test_documents.py tests/test_quotes.py`, expect all pass. Commit.
 
 ### Task 2: Spec book
 
@@ -55,8 +55,8 @@
 
 Approach: strip lines repeated at the top or bottom of most pages of the section, then walk enumerators (`1.02`, `A.`, `1.`, `a.`, `1)`, `a)`) with a level stack. An enumerator is accepted only when it is the next one expected at its level or the first of a deeper level, so a stray `A.` in running text does not start a clause.
 
-- [ ] Tests: enumerators on their own line and inline; contents list and cross references ignored; page header between two halves of one clause; `2.3` and `2.03` styles kept as printed; end of section by next heading and by `END OF SECTION`.
-- [ ] Check on three real manuals: every section named in the 36 benchmark instructions is found, reading the instructions only. Commit.
+- [x] Tests: enumerators on their own line and inline; contents list and cross references ignored; page header between two halves of one clause; `2.3` and `2.03` styles kept as printed; end of section by next heading and by `END OF SECTION`.
+- [x] Check on three real manuals: every section named in the 36 benchmark instructions is found, reading the instructions only. Commit.
 
 ### Task 3: Quantities
 
@@ -64,7 +64,7 @@ Approach: strip lines repeated at the top or bottom of most pages of the section
 
 **Interfaces, produces:** `compare(required: str, comparator: Literal["min","max","equal","range"], submitted: str) -> bool | None`. `None` means code cannot decide.
 
-- [ ] Tests: `0.09 cfm/ft2` max against `0.14 cfm/sf` is `False`; `20.7 MPa` min against `3000 psi` is `True` (0.5% tolerance); `psi` against `psf` converts and is not equal; `cfm` against `cfm/sf` is `None`; `3000 to 4000 psi` against min 3500 is `None`; `1/2 inch` against `12.7 mm` equal; `60 mil` against `0.060 in` equal; words only gives `None`. Commit.
+- [x] Tests: `0.09 cfm/ft2` max against `0.14 cfm/sf` is `False`; `20.7 MPa` min against `3000 psi` is `True` (0.5% tolerance); `psi` against `psf` converts and is not equal; `cfm` against `cfm/sf` is `None`; `3000 to 4000 psi` against min 3500 is `None`; `1/2 inch` against `12.7 mm` equal; `60 mil` against `0.060 in` equal; words only gives `None`. Commit.
 
 ### Task 4: Model access
 
@@ -77,7 +77,7 @@ Approach: strip lines repeated at the top or bottom of most pages of the section
 - `Recorder(path, inner | None)`: with `inner` it records, without it replays and raises `NotRecorded`.
 - Errors: `ModelError` for refusal, cut-off answer, schema failure, timeout, wrong model served.
 
-- [ ] Tests with fake transports: parsed answer, refusal, `max_tokens` stop, `schema_enforcement_failed` retried once, cost arithmetic from the price table, budget stop, record then replay, changed prompt raises `NotRecorded`. Commit.
+- [x] Tests with fake transports: parsed answer, refusal, `max_tokens` stop, `schema_enforcement_failed` retried once, cost arithmetic from the price table, budget stop, record then replay, changed prompt raises `NotRecorded`. Commit.
 
 ### Task 5: Measures, benchmark and practice set
 
@@ -89,7 +89,7 @@ Approach: strip lines repeated at the top or bottom of most pages of the section
 - `practice.load() -> list[Case]`, `practice.fetch()`.
 - CLI: `submittal fetch benchmark|practice`, `submittal eval practice|benchmark --setup graph|single --repeat N`.
 
-- [ ] Tests: an errored case is not scored and is counted; the official scorer run on a perfect answer gives 1.0 and on an empty one 0.0 for a synthetic answer key; precision counts extra findings; ranges over repeats. Commit.
+- [x] Tests: an errored case is not scored and is counted; the official scorer run on a perfect answer gives 1.0 and on an empty one 0.0 for a synthetic answer key; precision counts extra findings; ranges over repeats. Commit.
 
 ### Task 6: Baseline agent
 
@@ -97,7 +97,7 @@ Approach: strip lines repeated at the top or bottom of most pages of the section
 
 One agent with read-only file tools over page-marked text, the benchmark's own instructions, one answer. Uses the same `CaseResult`.
 
-- [ ] Test the prompt and the answer parsing with a fake runner. Run live on two practice cases. Commit.
+- [x] Test the prompt and the answer parsing with a fake runner. Run live on two practice cases. Commit.
 
 ## Branch 2: `feat/2-review-graph`
 
@@ -109,8 +109,8 @@ One agent with read-only file tools over page-marked text, the benchmark's own i
 - `decide(findings, document_type) -> Decision`: six rules in the spec's order.
 - `build_graph(models, checkpointer) -> CompiledStateGraph`; input `{review_id, spec_path, drawings_path | None, submittal_path, section | None, options}`; pauses at `human` with `{findings, decision}`; resume value `{actions: [{requirement_id, action, status?, reason?}], outcome, reviewer}`.
 
-- [ ] Decision tests: one per rule, plus precedence (not met beats missing).
-- [ ] Graph tests with scripted models: MET without a real quote is retried and then flagged as can't verify; a retry that fixes the quote is kept; the numbers overrule the model; at most two retries; the graph pauses, resumes and records corrections; a failure in one checker, then `ainvoke(None)`, finishes without repeating finished checkers; an invented clause id is rejected. Commit.
+- [x] Decision tests: one per rule, plus precedence (not met beats missing).
+- [x] Graph tests with scripted models: MET without a real quote is retried and then flagged as can't verify; a retry that fixes the quote is kept; the numbers overrule the model; at most two retries; the graph pauses, resumes and records corrections; a failure in one checker, then `ainvoke(None)`, finishes without repeating finished checkers; an invented clause id is rejected. Commit.
 
 ### Task 8: Drawings
 
@@ -118,7 +118,7 @@ One agent with read-only file tools over page-marked text, the benchmark's own i
 
 `pick_regions(doc, terms, limit=3) -> list[Region(page, clip, why)]` from text and table positions, then one vision call. Off by default until the experiment shows it helps.
 
-- [ ] Tests: the schedule on a synthetic sheet is found and cropped; no match gives no call. Commit.
+- [x] Tests: the schedule on a synthetic sheet is found and cropped; no match gives no call. Commit.
 
 ### Task 9: Gate set
 
@@ -126,7 +126,7 @@ One agent with read-only file tools over page-marked text, the benchmark's own i
 
 Eight cases, two per outcome, fictional makers, two spec sections, one drawing with a schedule. `submittal gate` replays and compares with `gate/baseline.json`; `submittal gate --record` calls the live model.
 
-- [ ] Tests: replay matches the baseline; an edited prompt fails with a message that says how to record again; a worse scorecard fails and names the measure. Commit.
+- [x] Tests: replay matches the baseline; an edited prompt fails with a message that says how to record again; a worse scorecard fails and names the measure. Commit.
 
 ## Branch 3: `feat/3-app`
 
@@ -136,7 +136,7 @@ Eight cases, two per outcome, fictional makers, two spec sections, one drawing w
 
 **Interfaces, produces:** `connect(settings) -> AsyncConnectionPool` (embedded Postgres when `DATABASE_URL` is unset); `Search.index(doc_id, pages)`, `Search.query(doc_id, text, k) -> list[Hit(page, score)]` merging full text and vector ranks; `Store` with projects, documents, reviews, findings, corrections.
 
-- [ ] Tests: an exact model number outranks a similar paragraph; corrections survive a restart. Commit.
+- [x] Tests: an exact model number outranks a similar paragraph; corrections survive a restart. Commit.
 
 ### Task 11: Letter and correction library
 
@@ -144,7 +144,7 @@ Eight cases, two per outcome, fictional makers, two spec sections, one drawing w
 
 `draft_letter(review) -> str` (Markdown), `letter_pdf(markdown) -> bytes`. Every sentence about a clause comes from an approved finding. Dismissed findings never appear.
 
-- [ ] Tests for both rules, and that a correction is saved as a case the metrics code can load. Commit.
+- [x] Tests for both rules, and that a correction is saved as a case the metrics code can load. Commit.
 
 ### Task 12: API
 
@@ -152,7 +152,7 @@ Eight cases, two per outcome, fictional makers, two spec sections, one drawing w
 
 Routes: `GET/POST /api/projects`, `POST /api/projects/{id}/reviews`, `GET /api/reviews/{id}`, `GET /api/reviews/{id}/events` (server-sent events), `POST /api/reviews/{id}/stop|resume|decision`, `GET /api/reviews/{id}/documents/{kind}.pdf`, `GET /api/reviews/{id}/highlights/{requirement_id}`, `GET/PUT /api/reviews/{id}/letter`, `GET /api/reviews/{id}/letter.pdf`, `GET /api/evals`.
 
-- [ ] Tests with scripted models: full review from upload to letter; decision refused while running or twice; hostile file name; oversize and non-PDF upload refused; stop then resume. Commit.
+- [x] Tests with scripted models: full review from upload to letter; decision refused while running or twice; hostile file name; oversize and non-PDF upload refused; stop then resume. Commit.
 
 ### Task 13: Screens
 
@@ -160,7 +160,7 @@ Routes: `GET/POST /api/projects`, `POST /api/projects/{id}/reviews`, `GET /api/r
 
 Six screens from the spec against the API above. PDF.js page with highlight boxes from fractions of the page.
 
-- [ ] Type check and build pass. Walk the whole flow in a real browser on the gate set demo project. Commit.
+- [x] Type check and build pass. Walk the whole flow in a real browser on the gate set demo project. Commit.
 
 ## Branch 4: `feat/4-ship`
 
@@ -168,11 +168,12 @@ Six screens from the spec against the API above. PDF.js page with highlight boxe
 
 **Files:** Create `.github/workflows/ci.yml`, `Dockerfile`, `infra/main.bicep`, `docs/DEPLOY.md`.
 
-- [ ] CI runs lint, tests against a real Postgres service, the gate, the web build and the image build. All green on GitHub.
-- [ ] `demo/bad-prompt` branch: a harmful prompt change, recorded honestly. Its CI run is red at the gate. Keep the link.
+- [x] CI runs lint, tests against a real Postgres service, the gate, the web build and the image build. All green on GitHub.
+- [x] `demo/bad-prompt` branch: a harmful prompt change, recorded honestly. Its CI run is red at the gate. Keep the link.
 
 ### Task 15: Live measurements and README
 
-- [ ] Practice set: baseline and graph. Then the experiments: critic off, small checker, drawings on. Range over repeats where the allowance permits.
-- [ ] README with real numbers only, what was not run, and failure examples.
-- [ ] Decisions page.
+- [x] Practice set and benchmark: baseline and graph, one run each. Experiment: small checker.
+- [ ] Experiments: critic off, drawings on. Not measured: the usage limit ended both runs. No repeats yet.
+- [x] README with real numbers only, what was not run, and failure examples.
+- [x] Decisions page.

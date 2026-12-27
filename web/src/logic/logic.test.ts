@@ -5,7 +5,7 @@ import { actionProblem, approvalProblem, buildVerdict } from "./decision";
 import { emptyRun, foldEvent, foldEvents, checkedCount, wasSkipped } from "./events";
 import { safeHref } from "./safe";
 import { parseInline } from "./markdown";
-import { spreadOf } from "./evals";
+import { missedText, spreadOf } from "./evals";
 import type { EvalRun, Scorecard } from "../api";
 
 const f = (over: Partial<Finding>): Finding => ({
@@ -145,7 +145,7 @@ describe("eval numbers", () => {
   const card = (o: Partial<Scorecard>): Scorecard => ({
     cases: 5, errors: 0, false_approvals: 0, bad_products: 2, false_approval_rate: null, outcome_accuracy: null,
     finding_recall: null, finding_precision: null, same_article_recall: null, requirement_recall: null,
-    citation_accuracy: null, official_score: null, cost_per_review: null, seconds_per_review: null, missed: [], ...o,
+    evidence_on_page: null, official_score: null, cost_per_review: null, seconds_per_review: null, missed: [], ...o,
   });
   const run = (repeats: Scorecard[]): EvalRun => ({ name: "r", set: "gate", setup: "x", written: "", overall: card({}), repeats });
   it("never turns not measured into zero in the spread", () => {
@@ -153,6 +153,19 @@ describe("eval numbers", () => {
     expect(s).toEqual({ min: 0.5, max: 0.7, measured: 2, total: 3 });
     expect(spreadOf(run([card({}), card({})]), "finding_recall")).toBeNull();
     expect(spreadOf(run([card({ finding_recall: 0.5 })]), "finding_recall")).toBeNull();
+  });
+});
+
+describe("a missed case in plain words", () => {
+  it("names the outcomes the way the rest of the app does", () => {
+    expect(missedText("easy-rr-door: expected revise_and_resubmit, got approved_as_noted"))
+      .toBe("easy-rr-door: expected revise and resubmit, got approved as noted");
+  });
+  it("says so when a review did not finish", () => {
+    expect(missedText("easy-rr-door: expected rejected, got None")).toBe("easy-rr-door: expected rejected, got no result");
+  });
+  it("leaves a line it does not know alone", () => {
+    expect(missedText("approved_case: broke")).toBe("approved_case: broke");
   });
 });
 

@@ -1,4 +1,5 @@
-import type { EvalRun, Scorecard } from "../api";
+import type { EvalRun, Outcome, Scorecard } from "../api";
+import { OUTCOME_LABEL } from "./decision";
 
 export type NumKey =
   | "false_approval_rate" | "outcome_accuracy" | "official_score" | "finding_precision" | "finding_recall" | "cost_per_review" | "seconds_per_review";
@@ -22,4 +23,10 @@ export function bySet(runs: EvalRun[]): { set: EvalRun["set"]; runs: EvalRun[] }
   return order
     .map((set) => ({ set, runs: runs.filter((r) => r.set === set).sort((a, b) => b.written.localeCompare(a.written)) }))
     .filter((g) => g.runs.length > 0);
+}
+
+/** A missed case as the scorer writes it ("id: expected x, got y"), with the outcomes in plain words. */
+export function missedText(line: string): string {
+  const plain = (code: string) => (code === "None" ? "no result" : (OUTCOME_LABEL[code as Outcome] ?? code).toLowerCase());
+  return line.replace(/: expected (\w+), got (\w+)$/, (_, wanted: string, got: string) => `: expected ${plain(wanted)}, got ${plain(got)}`);
 }

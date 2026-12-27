@@ -8,6 +8,13 @@ import { OUTCOME_LABEL } from "../logic/decision";
 import { formatDate } from "../logic/format";
 import { href } from "../router";
 
+// Unsaved text is kept in this browser, so leaving the page by any link does not lose it.
+const draftKey = (id: string) => `letter-draft:${id}`;
+function readDraft(id: string): string | null { try { return localStorage.getItem(draftKey(id)); } catch { return null; } }
+function keepDraft(id: string, text: string | null) {
+  try { if (text === null) localStorage.removeItem(draftKey(id)); else localStorage.setItem(draftKey(id), text); } catch { /* storage may be off */ }
+}
+
 export function LetterScreen({ review }: { review: Review }) {
   const { value, reload } = useAsync(() => getLetter(review.id), `letter:${review.id}`);
   const [text, setText] = useState("");
@@ -17,8 +24,8 @@ export function LetterScreen({ review }: { review: Review }) {
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
-    if (value.state === "ready") { setText(value.data.markdown); setSaved(value.data.markdown); }
-  }, [value]);
+    if (value.state === "ready") { setText(readDraft(review.id) ?? value.data.markdown); setSaved(value.data.markdown); }
+  }, [value, review.id]);
 
   const dirty = text !== saved;
   useEffect(() => {
@@ -30,7 +37,7 @@ export function LetterScreen({ review }: { review: Review }) {
 
   async function save() {
     setBusy(true); setProblem(""); setOk(false);
-    try { const r = await saveLetter(review.id, text); setSaved(r.markdown); setOk(true); }
+    try { const r = await saveLetter(review.id, text); setSaved(r.markdown); setOk(true); keepDraft(review.id, null); }
     catch (e) { setProblem(e instanceof Error ? e.message : "Could not save the letter."); }
     setBusy(false);
   }
@@ -57,7 +64,7 @@ export function LetterScreen({ review }: { review: Review }) {
         <div className="letter-grid">
           <section className="panel pad">
             <label className="field" htmlFor="letter-text">Letter text (Markdown)</label>
-            <textarea id="letter-text" className="letter-text" value={text} onChange={(e) => { setText(e.target.value); setOk(false); }} spellCheck rows={24} />
+            <textarea id="letter-text" className="letter-text" value={text} onChange={(e) => { setText(e.target.value); setOk(false); keepDraft(review.id, e.target.value === saved ? null : e.target.value); }} spellCheck rows={24} />
             <div className="row letter-actions">
               <button className="btn primary" onClick={save} disabled={busy || !dirty}>{busy ? "Saving" : "Save letter"}</button>
               <span role="status" className="small muted">{dirty ? "Unsaved changes. The PDF uses the saved text." : ok ? "Saved." : "Saved text matches this page."}</span>

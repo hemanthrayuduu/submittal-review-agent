@@ -8,7 +8,7 @@ from langgraph.types import Command
 from submittal_review.config import Settings
 from submittal_review.graph.answers import Label
 from submittal_review.graph.build import build_graph
-from submittal_review.graph.steps import CannotReview, sort_clauses
+from submittal_review.graph.steps import CannotReview, digits, sort_clauses
 from submittal_review.llm import ModelError, Models
 from submittal_review.models import Finding, Verdict, after_review
 from submittal_review.spec_book import Clause
@@ -387,3 +387,40 @@ async def test_a_spec_that_is_only_pictures_says_so(review):
     scan = write_scan(review.folder / "scan.pdf", "SECTION 08 51 13")
     with pytest.raises(CannotReview, match="scan without text"):
         await review.run(script(), spec_path=str(scan))
+
+
+@pytest.mark.parametrize(
+    ("status", "left_as", "outcome"),
+    [("MET", "CANNOT_VERIFY", "revise_and_resubmit"), ("MET_WITH_NOTE", "CANNOT_VERIFY", "revise_and_resubmit"),
+     ("NOT_MET", "NOT_MET", "rejected")],
+)  # fmt: skip
+async def test_a_pass_that_nobody_checked_again_does_not_stand(review, status, left_as, outcome):
+    """The second reader gave no usable answer. A failure stays a failure, but a pass was never confirmed."""
+
+    def silent(request):
+        raise ModelError("refusal", "no")
+
+    fake = script({"1.01.A": met("Warranty 10 years", status=status)}, critique=silent)
+    state = await review.run(fake)
+    finding = review.finding("1.01.A")
+    assert (finding.status, finding.holds_up_approval) == (left_as, True)
+    assert "no usable answer" in finding.flagged and state["decision"]["outcome"] == outcome
+
+
+async def test_when_every_maker_named_is_for_another_item_the_checkers_are_told_so(review):
+    others = [{"id": "2.01.A", "about": "faucets"}, {"id": "2.03.A", "about": "faucets"}]
+    fake = script(scope=lambda r: {"not_this_product": others})
+    await review.run(fake)
+    checks = [r.prompt for r in fake.asked if r.role == "check"]
+    assert checks and all("Harbor Glazing" in p and "judged to be about other items" in p for p in checks)
+    assert not any("any maker's product may be submitted" in p for p in checks)
+
+
+async def test_an_approval_with_small_gaps_says_so(review):
+    state = await review.run(script())  # 2.02.C, the appearance clause, is one a data sheet cannot prove
+    assert state["decision"]["outcome"] == "approved" and "1 smaller point" in state["decision"]["rule"]
+
+
+def test_a_minus_is_part_of_a_number():
+    assert digits("-40 F to 1,500 F") == {"-40", "1500"} and digits("6-8 mm") == {"6", "8"}
+    assert digits("\u221240 F") == {"-40"}

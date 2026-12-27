@@ -21,6 +21,7 @@ export function LiveRunScreen({ review, onReload }: { review: Review; onReload: 
   const refresh = async () => {
     try {
       const r = await getReview(review.id);
+      setProblem("");
       setLive(r);
       setStatus(r.status);
       setFreshEvents(r.events);
@@ -30,7 +31,18 @@ export function LiveRunScreen({ review, onReload }: { review: Review; onReload: 
   };
 
   // The server says "end" when the run goes idle. Look at the review again to see why.
-  useEffect(() => { if (ended > 0) void refresh(); }, [ended]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The stream is closed by then, so keep trying: nothing else would ever update this page.
+  useEffect(() => {
+    if (ended === 0) return;
+    let timer: number | undefined, delay = 1000, live = true;
+    const look = async () => {
+      if ((await refresh()) || !live) return;
+      timer = window.setTimeout(look, delay);
+      delay = Math.min(delay * 2, 15000);
+    };
+    void look();
+    return () => { live = false; window.clearTimeout(timer); };
+  }, [ended]); // eslint-disable-line react-hooks/exhaustive-deps
   // A stopped or failed marker in the stream also means the status changed.
   useEffect(() => { if (run.stopped && status === "running") void refresh(); }, [run.stopped]); // eslint-disable-line react-hooks/exhaustive-deps
   // The product and section are known once the data sheet is read and scoped.

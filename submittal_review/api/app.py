@@ -149,6 +149,7 @@ def create_app(given: Settings | None = None, *, provider=None, embedder: Embedd
     shared = App(given or settings(), provider, embedder)
     app = FastAPI(title="Submittal review", lifespan=shared.lifespan)
     app.state.shared = shared
+    app.add_middleware(UploadLimit, most_mb=shared.settings.max_upload_mb)
 
     @app.exception_handler(Refused)
     async def refused(_: Request, error: Refused) -> JSONResponse:
@@ -294,6 +295,8 @@ def create_app(given: Settings | None = None, *, provider=None, embedder: Embedd
     @app.get("/{path:path}", include_in_schema=False)
     async def screens(path: str) -> FileResponse:
         """The built screens. Any address that is not a file belongs to the page itself."""
+        if "\0" in path:
+            raise HTTPException(404, "There is no such address.")
         root = shared.settings.web_dir.resolve()
         wanted = (root / path).resolve()
         if path and wanted.is_file() and wanted.is_relative_to(root):
@@ -303,6 +306,27 @@ def create_app(given: Settings | None = None, *, provider=None, embedder: Embedd
         raise HTTPException(404, "The screens are not built yet. Run: npm --prefix web run build")
 
     return app
+
+
+class UploadLimit:
+    """Turns away a request that says it is too large before any of it is stored.
+
+    Form files are written to disk before a route sees them, so the check inside the route comes too late for these.
+    """
+
+    def __init__(self, app, most_mb: float):
+        self._app, self._most_mb = app, most_mb
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http" and scope["method"] == "POST":
+            headers = dict(scope["headers"])
+            length = headers.get(b"content-length", b"")
+            if length.isdigit() and int(length) > 2 * self._most_mb * 1e6 + 1e6:  # a spec, a drawing set, some fields
+                refusal = JSONResponse({"detail": f"A file is larger than {self._most_mb:.0f} MB."}, 413)
+                return await refusal(scope, receive, send)
+            if not length and headers.get(b"content-type", b"").startswith(b"multipart/"):
+                return await JSONResponse({"detail": "Say how large the upload is."}, 411)(scope, receive, send)
+        await self._app(scope, receive, send)
 
 
 def clean_name(name: str | None) -> str:

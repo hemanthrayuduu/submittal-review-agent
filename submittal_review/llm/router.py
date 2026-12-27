@@ -9,7 +9,7 @@ from pathlib import Path
 from langsmith import traceable
 
 from submittal_review.config import Settings
-from submittal_review.llm.base import BudgetExceeded, ModelError, Provider, Reply, Request
+from submittal_review.llm.base import BudgetExceeded, ModelError, Provider, Reply, Request, dearest
 
 TIERS = {
     "section": "small", "requirements": "small",
@@ -102,7 +102,7 @@ class Models:
                     if attempt == 2 or error.kind not in RETRY_ONCE:
                         raise
                     continue
-            self.spent += reply.cost or 0.0
+            self.spent += dearest(reply.usage) if reply.cost is None else reply.cost
             self.calls += 1
             self._note(request, reply.model, reply.seconds, reply=reply)
             return reply

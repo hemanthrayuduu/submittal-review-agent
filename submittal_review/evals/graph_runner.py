@@ -9,7 +9,6 @@ from langgraph.checkpoint.memory import InMemorySaver
 from submittal_review.config import Settings
 from submittal_review.evals.cases import Case, CaseResult
 from submittal_review.graph.build import build_graph
-from submittal_review.graph.evidence import Files, locate
 from submittal_review.llm import Models
 from submittal_review.models import Finding, Outcome
 
@@ -45,7 +44,6 @@ def runner(setup: str, settings: Settings, log: Path | None = None, provider=Non
             result.outcome = Outcome(state["decision"]["outcome"])
             result.findings = [Finding(**f) for f in state["findings"].values()]
             result.requirement_clauses = [r["clause"] for r in state["listed"]]
-            count_citations(result, state)
         except Exception as error:  # a broken run is reported as broken, never scored
             result.error = f"{type(error).__name__}: {error}"[:500]
         result.cost, result.calls = round(models.spent, 4), models.calls
@@ -53,13 +51,3 @@ def runner(setup: str, settings: Settings, log: Path | None = None, provider=Non
         return result
 
     return run
-
-
-def count_citations(result: CaseResult, state: dict) -> None:
-    """Look every quote up again, apart from the pipeline's own check."""
-    files = Files({"spec": state["spec_path"], "submittal": state["submittal_path"]})
-    for finding in result.findings:
-        for c in finding.citations:
-            result.citations_checked += 1
-            scans = state["transcripts"] if c.doc == "submittal" else {}
-            result.citations_found += locate(files[c.doc], c.page, c.quote, scans) == c.page

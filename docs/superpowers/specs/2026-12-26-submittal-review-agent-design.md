@@ -133,11 +133,12 @@ to the reviewer and do not change the outcome.
 | Finding precision | Matched findings over all not met, can't verify (critical) and met with note findings raised |
 | Outcome accuracy | Exact outcome over cases |
 | Requirement recall | Hand listed product requirements that the requirements step kept |
-| Citation accuracy | Quotes found on the cited page, by code |
+| Evidence on the right page | Of the problems found, those whose submittal quote is from the page the label names. That a quote exists proves nothing here, because code refuses any other |
 | Cost and time | From logged tokens and list prices |
 
-A run that crashed or returned nothing is reported as an error and never scored. This matters because the official
-scorer gives full marks to an empty answer on an approved case.
+A run that crashed or returned nothing counts as a miss, with zero from the official scorer, and the table says the run
+is incomplete. This matters because that scorer gives full marks to an empty answer on an approved case. Such a run
+says nothing about false approvals, so that rate leaves it out.
 
 ## Stack
 

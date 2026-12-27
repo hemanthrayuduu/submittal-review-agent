@@ -1,0 +1,48 @@
+{
+ "name": "This tool",
+ "set": "practice",
+ "setup": "graph",
+ "written": "2026-12-27 01:55",
+ "overall": {
+  "cases": 20,
+  "errors": 0,
+  "false_approvals": 0,
+  "bad_products": 10,
+  "false_approval_rate": 0.0,
+  "outcome_accuracy": 0.7,
+  "finding_recall": 0.7273,
+  "finding_precision": 0.3026,
+  "same_article_recall": 0.7576,
+  "requirement_recall": 0.9789,
+  "evidence_on_page": 0.9231,
+  "official_score": null,
+  "cost_per_review": 0.3643,
+  "seconds_per_review": 70.0,
+  "missed": [
+   "sedgwick-heater-approved: expected approved, got revise_and_resubmit",
+   "sedgwick-heater-noted: expected approved_as_noted, got rejected",
+   "sedgwick-heater-resubmit: expected revise_and_resubmit, got rejected",
+   "hartley-nicor-noted: expected approved_as_noted, got rejected",
+   "snellville-lavatory-noted: expected approved_as_noted, got revise_and_resubmit",
+   "stcharles-tpo-noted: expected approved_as_noted, got approved"
+  ]
+ },
+ "repeats": [
+  {
+   "cases": 20,
+   "errors": 0,
+   "false_approvals": 0,
+   "bad_products": 10,
+   "false_approval_rate": 0.0,
+   "outcome_accuracy": 0.7,
+   "finding_recall": 0.7273,
+   "finding_precision": 0.3026,
+   "same_article_recall": 0.7576,
+   "requirement_recall": 0.9789,
+   "evidence_on_page": 0.9231,
+   "official_score": null,
+   "cost_per_review": 0.3643,
+   "seconds_per_review": 70.0
+  }
+ ]
+}

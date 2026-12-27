@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     database_url: str = ""  # empty means an embedded Postgres in data_dir, for local work
     max_upload_mb: float = 80
     max_upload_pages: int = 2500
-    read_drawings: bool = False  # look in the drawing set for schedules and notes. See the README for what it brought
+    read_drawings: bool = False  # look in the drawing set for schedules and notes. Not measured yet
     embeddings: bool = True  # search by meaning as well as by words. Downloads a 70 MB model on first use
 
     def use_claude_cli(self) -> "Settings":

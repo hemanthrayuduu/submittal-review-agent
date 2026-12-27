@@ -40,8 +40,6 @@ class CaseResult(BaseModel):
     outcome: Outcome | None = None
     findings: list[Finding] = []
     requirement_clauses: list[str] = []  # clauses the requirements step kept, before narrowing to this product
-    citations_checked: int = 0
-    citations_found: int = 0
     official_score: float | None = None
     cost: float = 0.0
     seconds: float = 0.0

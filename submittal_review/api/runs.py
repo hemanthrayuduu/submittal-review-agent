@@ -67,13 +67,14 @@ class Runs:
     async def _run(self, review_id: str) -> None:
         """Every way this can end leaves the review in a state a person can act on."""
         began = time.monotonic()
-        record = await self._store.review(review_id)
-        models = Models(
-            self._settings, provider=self._provider, gate=self._slots, spent=record["cost"], calls=record["calls"],
-            log=self._settings.data_dir / "calls" / f"{review_id}.jsonl",
-        )  # fmt: skip
         status, error = "failed", ""
+        models, used = None, {}
         try:
+            record = await self._store.review(review_id)
+            models = Models(
+                self._settings, provider=self._provider, gate=self._slots, spent=record["cost"], calls=record["calls"],
+                log=self._settings.data_dir / "calls" / f"{review_id}.jsonl",
+            )  # fmt: skip
             graph, config = self._graph(models, review_id)
             saved = await graph.aget_state(config)
             start = None if saved.values else await self._first_state(record)
@@ -93,10 +94,10 @@ class Runs:
             error = "Something went wrong in this program. The details are in its log."
             await self._tell(review_id, {"step": "run", "state": "error", "reason": error})
         finally:
-            seconds = record["seconds"] + time.monotonic() - began
-            await self._store.update_review(
-                review_id, status=status, error=error, cost=models.spent, calls=models.calls, seconds=seconds
-            )
+            if models:
+                seconds = record["seconds"] + time.monotonic() - began
+                used = {"cost": models.spent, "calls": models.calls, "seconds": seconds}
+            await self._store.update_review(review_id, status=status, error=error, **used)
             self._wake(review_id)
 
     def _graph(self, models: Models, review_id: str):

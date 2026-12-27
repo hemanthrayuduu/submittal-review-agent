@@ -33,8 +33,9 @@ def draft_letter(*, project: str, section: str, product: str, outcome: Outcome, 
     """`findings` are the ones left after the person's review. Dismissed ones must already be gone."""
     lines = [
         "# Submittal review", "",
-        f"**Project:** {project}  ", f"**Spec section:** {section}  ", f"**Submitted product:** {product}  ",
-        f"**Date:** {date}  ", f"**Outcome:** {NAMES[outcome]}", "", OPENING[outcome], "",
+        f"**Project:** {_line(project)}  ", f"**Spec section:** {_line(section)}  ",
+        f"**Submitted product:** {_line(product)}  ", f"**Date:** {_line(date)}  ",
+        f"**Outcome:** {NAMES[outcome]}", "", OPENING[outcome], "",
     ]  # fmt: skip
     for status, heading in SECTIONS:
         chosen = [f for f in findings if f.status is status]
@@ -43,7 +44,8 @@ def draft_letter(*, project: str, section: str, product: str, outcome: Outcome, 
         if chosen:
             lines += [f"## {heading}", "", *(_item(f) for f in chosen), ""]
     lines += ["This review covers conformance with the contract documents only. The contractor remains responsible for "
-              "dimensions, quantities and coordination with other trades.", "", f"Reviewed by {reviewer}"]  # fmt: skip
+              "dimensions, quantities and coordination with other trades.", "",
+              f"Reviewed by {_line(reviewer)}"]  # fmt: skip
     return "\n".join(lines) + "\n"
 
 
@@ -81,6 +83,7 @@ def letter_pdf(markdown: str) -> bytes:
 
 def _html(markdown: str) -> str:
     """The small part of Markdown that the letter uses. Everything else is shown as typed."""
+    markdown = "".join(c for c in markdown if c >= " " or c == "\n")  # _inline uses control characters as its own marks
     blocks: list[str] = []
     for block in re.split(r"\n\s*\n", markdown.strip()):
         lines = block.split("\n")

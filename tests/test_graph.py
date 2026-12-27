@@ -162,6 +162,18 @@ def test_a_list_of_makers_is_one_requirement_whatever_the_model_calls_it():
     assert "2. Harbor Glazing" in listed[0].text
 
 
+@pytest.mark.parametrize(
+    ("article", "kept"),
+    [("SUBMITTALS", False), ("LEED Submittals > Product data", False), ("ACTION SUBMITTALS", False), ("PANELS", True),
+     ("PERFORMANCE > As shown in submittals", True)],
+)  # fmt: skip
+def test_what_has_to_be_sent_in_is_not_a_property_of_the_product(article, kept):
+    c = Clause(id="1.3.A", clause="1.3.A", text="Low emitting: certified.", page=1, part=1, context=article)
+    label = Label(id="1.3.A", kind="certification", name="n", value="", measurable=True)
+    listed, left_out = sort_clauses([c], {"1.3.A": label})
+    assert bool(listed) is kept and bool(left_out) is not kept
+
+
 async def test_a_quote_that_is_not_there_is_sent_back_and_then_no_longer_believed(review):
     fake = script({"2.02.B": met("Design pressure 80 psf")})
     state = await review.run(fake)

@@ -12,7 +12,7 @@ from submittal_review.config import Settings
 from submittal_review.llm.base import BudgetExceeded, ModelError, Provider, Reply, Request
 
 TIERS = {
-    "section": "small", "requirements": "small", "letter": "small",
+    "section": "small", "requirements": "small",
     "read": "mid", "claims": "mid", "scope": "mid", "drawings": "mid", "check": "mid",
     "critique": "critic",
 }  # fmt: skip
@@ -48,6 +48,8 @@ class Models:
         provider: Provider | None = None,
         log: Path | None = None,
         gate: asyncio.Semaphore | None = None,
+        spent: float = 0.0,
+        calls: int = 0,
     ):
         self._names = {"small": settings.model_small, "mid": settings.model_mid, "critic": settings.model_critic}
         self._timeout, self._cap = settings.call_timeout_seconds, settings.max_cost_per_review
@@ -55,8 +57,7 @@ class Models:
         self._providers: dict[str, Provider] = {}
         self._gate = gate or asyncio.Semaphore(settings.max_parallel_calls)
         self._first: dict[tuple[str, str], asyncio.Event] = {}
-        self.spent = 0.0
-        self.calls = 0
+        self.spent, self.calls = spent, calls  # not zero when a stopped review goes on
 
     def name_for(self, role: str) -> tuple[str, str, str]:
         """provider, model and effort for a step."""

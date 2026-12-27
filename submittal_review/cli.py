@@ -61,6 +61,17 @@ def eval_benchmark(setup: Setup = "graph", repeat: Repeat = 1, parallel: Paralle
 
 
 @app.command()
+def serve(port: int = 8000, host: str = "127.0.0.1", local: Local = False) -> None:
+    """Start the review app. There is no login, so keep it on this computer unless something in front of it has one."""
+    import uvicorn
+
+    from submittal_review.api.app import create_app
+
+    chosen = settings().use_claude_cli() if local else settings()
+    uvicorn.run(create_app(chosen), host=host, port=port, timeout_graceful_shutdown=5)
+
+
+@app.command()
 def gate(
     record: Annotated[bool, typer.Option("--record", help="Ask the models again and keep their answers")] = False,
     accept: Annotated[bool, typer.Option("--accept", help="Make this score the new one to beat")] = False,

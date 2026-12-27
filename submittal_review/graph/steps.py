@@ -37,6 +37,7 @@ CLAUSES_PER_CALL = 40
 MOST_SCANNED_PAGES = 20
 PICTURES = 3  # first pages shown as pictures, because a marked model is often only a drawn box or a tick
 MAKER_NAME = 15  # words. Longer than this is a condition of its own
+PAPERWORK = re.compile(r"([\w/]+ ){0,3}submittals?\b(?! review)", re.I)  # articles that only list what to send in
 MAKERS = re.compile(r"manufactur|basis.of.design|products? by|compan(y|ies)", re.I)
 NO_ANSWER = {"refusal", "cut_off", "schema"}  # this one question failed. Anything else is an outage and stops the run
 
@@ -86,7 +87,8 @@ class Steps:
         if section is None:
             raise SectionNotFound(f"The spec has no section {normal_number(number) or number}.")
         info = {"number": section.number, "title": section.title, "start": section.start, "end": section.end}
-        tell(step="intake", state="done", note=f"Section {section.number} {section.title}, page {section.start}")
+        name = f"{section.number} {section.title}"
+        tell(step="intake", state="done", note=f"Section {name}, page {section.start}", section=name)
         return {"section_info": info, "transcripts": transcripts}
 
     async def _read_scans(self, doc) -> dict[str, str]:
@@ -153,7 +155,8 @@ class Steps:
         ask = f"{called}The submittal has {doc.page_count} pages. The first ones are also shown as pictures.\n\n{text}"
         reply = await self._models.ask(Request("claims", prompt("claims"), ask, Product, images=images))
         product = reply.value
-        tell(step="claims", state="done", note=f"{product.manufacturer} {product.product} ({product.document_name})")
+        name = f"{product.manufacturer} {product.product}".strip()
+        tell(step="claims", state="done", note=f"{name} ({product.document_name})", product=name)
         return {"product": product.model_dump(mode="json")}
 
     async def drawings(self, state: Review) -> dict:
@@ -420,6 +423,8 @@ def _kinds(clauses: list[Clause], labels: dict[str, Label]) -> dict[str, str]:
     kinds = {c.id: labels[c.id].kind if c.id in labels else "performance" for c in clauses}
     by_number = {c.clause: c for c in reversed(clauses)}
     for c in clauses:
+        if PAPERWORK.match(c.context):
+            kinds[c.id] = "other_submittal"
         above = by_number.get(_above(c.clause))
         # Names in a list of makers are one requirement together, not one each.
         if above and kinds[c.id] == "manufacturer" and len(c.text.split()) <= MAKER_NAME:

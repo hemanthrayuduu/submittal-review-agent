@@ -4,5 +4,6 @@ section: "22 34 00"
 product: "Lochinvar Power-Fin PFN2001PM (GWH-1, GWH-2, GWH-5)"
 submittal: {url: "https://assets.lochinvar.com/damroot/Original/10014/888092PFXP-Sub-18.pdf", sha256: "4a7e51f68d25a4b12290e77c509a27cbe83eedb75615645060feb78711a086ba", pages: 3}
 expected_outcome: approved
+reviewed_by_human: false
 why: "Lochinvar is the basis of design in the drawing schedule. The sheet shows the ASME HLW stamp with National Board and 160 psi, ANSI Z21.10.3/CSA, 85% thermal efficiency, 5:1 turndown, 0-10 VDC, cascade of eight, 120 V, all bronze pump and a manual reset high limit."
 expected_findings: []

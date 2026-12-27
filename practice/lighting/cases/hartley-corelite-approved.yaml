@@ -4,5 +4,6 @@ section: "26 51 00"
 product: "Corelite InDepth 2.0, 22ID2-40-CFR2-L940-U (2x2, 4000 lm, 90 CRI 4000K, universal voltage)"
 submittal: {url: "https://www.cooperlighting.com/api/assets/v1/file/CLS/content/corelite-Indepth2-specsheet/Corelite-InDepth-2-0-Specification-Sheet.pdf", sha256: "0387f0427b0211239d781f7ebcfac53d715ce86b9ee37984b0a6035d634b52c7", pages: 14}
 expected_outcome: approved
+reviewed_by_human: false
 why: "With the L940 option the sheet shows 4000K at 90 CRI (above 82), 0-10V dimming to 1%, TM-21 lumen maintenance above 74% at 60,000 hours (so L70 beyond 50,000), cULus damp and wet listing, IC rating, LM-79 testing and lumen output. Nothing measurable in the section is missed. The schedule on the drawings is not public, so the match to the scheduled product is assumed."
 expected_findings: []

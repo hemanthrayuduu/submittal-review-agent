@@ -4,6 +4,7 @@ section: "07 54 23"
 product: "Johns Manville JM EPDM NR 60 mil"
 submittal: {url: "https://www.jm.com/content/dam/jm/global/en/commercial-roofing/Data%20sheets/JM%20EPDM%20Data%20Sheets/RS-3005_JMEPDMNR60mil.pdf", sha256: "7c47494d35db1ef9ca3e34dd1df178d7c62022a235480e26b67301f282e885a5", pages: 2}
 expected_outcome: rejected
+reviewed_by_human: false
 why: "Johns Manville is a listed manufacturer, but this is a non-reinforced black EPDM membrane (ASTM D4637), not a fabric-reinforced gray TPO sheet to ASTM D6878. It is the wrong membrane type and the wrong color."
 expected_findings:
   - clause: "2.2.A"

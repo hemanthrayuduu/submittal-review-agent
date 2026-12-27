@@ -4,6 +4,7 @@ section: "22 40 00"
 product: "Kohler Greenwich K-2032 wall-mount lavatory (installation guide submitted)"
 submittal: {url: "https://techcomm.kohler.com/techcomm/pdf/1208746-2.pdf", sha256: "315d62c56d8706c8c38f12af067877ec2066163e4a4dce25bbf7ca952e1dc841", pages: 36}
 expected_outcome: revise_and_resubmit
+reviewed_by_human: false
 why: "The document sent is Kohler's installation and care guide for wall-mount sinks K-1997 and K-1999, not product data for the scheduled lavatory. It does not state the model, color, nominal size, drilling or concealed arm provision, and does not confirm accessibility compliance."
 expected_findings:
   - clause: "2.7.A.2"

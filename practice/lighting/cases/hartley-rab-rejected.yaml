@@ -4,6 +4,7 @@ section: "26 51 00"
 product: "RAB T34-2X4-30/D10 LED troffer (5000K)"
 submittal: {url: "https://michaelsforms.eastus2.cloudapp.azure.com/prod_image/T34-2X4-30-D10.pdf", sha256: "ba8a1b00daf560602ba7e4dbe412eecda7b15438cab48774b3cb85ad85e72a81", pages: 2}
 expected_outcome: rejected
+reviewed_by_human: false
 why: "The sheet shows 5000K and 81 CRI, but the section requires 4000 K and 82 CRI."
 expected_findings:
   - clause: "2.3.A"

@@ -4,5 +4,6 @@ section: "07 54 23"
 product: "Carlisle SynTec Sure-Weld TPO Reinforced Membrane, 60-mil, gray"
 submittal: {url: "https://ccm-p-001.sitecorecontenthub.cloud/api/public/content/e888213ae1ee4cf48603619b819b3b11?v=205967fa&download=true", sha256: "d2ccdc12404801a41fcc35d30c7d188b82c67f57a5b1cd4ea62f4014ccfd36cc", pages: 4}
 expected_outcome: approved
+reviewed_by_human: false
 why: "Carlisle is a listed manufacturer. Its product data sheet shows a polyester-fabric-reinforced TPO that meets ASTM D6878, a 60-mil column with a nominal thickness tolerance, and gray as a standard color."
 expected_findings: []

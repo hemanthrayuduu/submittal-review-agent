@@ -4,6 +4,7 @@ section: "26 51 00"
 product: "NICOR TGL4 Select LED Backlit Troffer, TGL42450SUS8E2 (2x4, 4000K setting)"
 submittal: {url: "https://images.salsify.com/images/w6l9c56olsersxjzengb/TGL42450SUS8E2_SS.pdf", sha256: "4a897e20c4badd08b2d4c7bc584ec034deb624afdd186431bd73c4f970bac272", pages: 4}
 expected_outcome: approved_as_noted
+reviewed_by_human: false
 why: "A different manufacturer from any named in the drawings schedule. The sheet shows 4000K selectable, 84 CRI measured at 4000K (LM-79), TM-21 L70 above 54,000 hours, 0-10V dim-to-off, cULus 1598 damp listing and delivered lumens, so it meets every measurable item. Accept as a comparable product, subject to confirmation against the Light Fixture Schedule."
 expected_findings:
   - clause: "2.1.A"

@@ -4,6 +4,7 @@ section: "26 51 00"
 product: "NICOR TGL4 LED Troffer installation instructions (wrong document, data sheet not sent)"
 submittal: {url: "https://images.salsify.com/images/ekjykvdyzab4xc1apt7d/TGL42450SUS8E2_ii.pdf", sha256: "1b743b113e3a3f7a7925009e245e4a7444b53c343c58d582ae5de82f130b3534", pages: 3}
 expected_outcome: revise_and_resubmit
+reviewed_by_human: false
 why: "The submittal is the installation instruction and warranty leaflet, not a product data sheet. It gives no CCT, CRI, rated life, listing or lumen data."
 expected_findings:
   - clause: "2.3.A"

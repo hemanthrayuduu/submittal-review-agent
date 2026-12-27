@@ -4,5 +4,6 @@ section: "22 40 00"
 product: "Kohler Greenwich K-2032-0 wall-mount lavatory (white)"
 submittal: {url: "https://resources.kohler.com/webassets/kpna/catalog/pdf/en/K-2032_spec_US-CA_Kohler_en.pdf", sha256: "71bf96b5a53c8e931a4c7e07457b8746853a8a5ca93227947f70eeff5202a293", pages: 2}
 expected_outcome: approved
+reviewed_by_human: false
 why: "The Kohler Greenwich K-2032 is the lavatory named in the fixture schedule and Kohler is a listed manufacturer. The sheet shows vitreous china, wall mounting, three deck holes on 4 in centers, 20-3/4 x 18-1/4 in nominal size, concealed arm drilling, white (color 0), ADA and ASME A112.19.2."
 expected_findings: []

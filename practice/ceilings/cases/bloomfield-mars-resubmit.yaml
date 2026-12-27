@@ -4,6 +4,7 @@ section: "09 51 13"
 product: "USG Mars Acoustical Panels (Health Product Declaration, not a data sheet)"
 submittal: {url: "https://www.buildsite.com/pdf/usg/Mars-Acoustical-Panels-Environmentally-Responsive-Documentation-2977356.pdf", sha256: "9a0704f577364c63573a392c27cf1be1ff48f14aec883b10ab923f3fc8c2e2ff", pages: 12}
 expected_outcome: revise_and_resubmit
+reviewed_by_human: false
 why: "The product is the ACT-1 basis of design, but the document sent is a Health Product Declaration listing chemical contents. It gives no NRC, CAC, light reflectance, thickness, edge or ASTM E1264 classification, so the performance requirements cannot be checked."
 expected_findings:
   - clause: "2.3.E"

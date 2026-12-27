@@ -4,6 +4,7 @@ section: "09 51 13"
 product: "Armstrong Cortega 704 (24 x 24 x 5/8 angled tegular)"
 submittal: {url: "https://www.armstrongceilings.com/content/dam/armstrongceilings/commercial/north-america/data-sheets/data-sheet-cortega.pdf", sha256: "5e143d4584e01f08417905b4147b210d40584f33af6cce2539ad0638aa342190", pages: 2}
 expected_outcome: rejected
+reviewed_by_human: false
 why: "Armstrong is a listed manufacturer, but Cortega 704 is a 5/8 inch standard panel with NRC 0.55, CAC 33 and LR 0.80. It fails the ACT-1 minimums for NRC, CAC, light reflectance and thickness."
 expected_findings:
   - clause: "2.3.E"

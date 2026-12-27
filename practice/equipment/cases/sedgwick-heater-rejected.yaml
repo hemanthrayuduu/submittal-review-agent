@@ -4,6 +4,7 @@ section: "22 34 00"
 product: "Lochinvar Copper-Fin II CFN2072PM package system"
 submittal: {url: "https://lochinvar.com/lit/CFP-Sub-18.pdf", sha256: "a7d3ba77935b2a97550bd64fe3e8a0b6300f77a2fb6b95a67247ccab5c531a07", pages: 3}
 expected_outcome: rejected
+reviewed_by_human: false
 why: "The Copper-Fin II is limited to 4:1 turndown, below the required 5:1, and is ASME H stamped rather than HLW stamped."
 expected_findings:
   - clause: "2.2.C"

@@ -47,9 +47,11 @@ B is the owner's plan. The measured comparison with A is part of the deliverable
 ## How a review runs
 
 ```
-intake -> requirements -\
-       -> claims --------+-> check (one per requirement) -> critique (one per finding) -> decide -> human -> letter
-       -> drawing facts -/        ^------- up to 2 retries ------'                                       -> library
+intake -> requirements ---------\
+       -> claims -> drawings ----+-> scope -> check (one each) -> critique (one each) -> settle -> decide -> human
+                                                ^------------ up to 2 retries ----------------'
+
+when the person decides: letter and correction library
 ```
 
 | Step | Input | Output | Done by |
@@ -57,13 +59,24 @@ intake -> requirements -\
 | Intake | Three PDFs, optional section number | Page text, matched spec section, clause tree | Code, plus a small model only when no section number is given |
 | Requirements | The clause tree | For each clause: is it a product requirement, short name, required value, kind | Small model labels clauses. It returns clause ids it was given, so it cannot invent one |
 | Claims | The data sheet | Which product and model is submitted, document type, and facts with page and quote | Mid size model with page images for scanned pages |
-| Drawing facts | Drawing pages that mention the section's product | Schedule rows and notes with sheet and quote | Vision model on cropped regions |
+| Drawing facts | Drawing pages that mention the section's product | Schedule rows and notes with sheet and quote | Code picks the crops, a vision model reads them. Off by default |
+| Scope | All requirements and the submitted product | The ones about another item (faucets, when a lavatory was sent) are set aside with a reason | Mid size model |
 | Check | One requirement, its parents' text, the data sheet, matching facts | Status, reason, quotes and pages, and the two numbers when the clause is numeric | Mid size model, then code re-does the arithmetic |
 | Critique | One finding and the text of its cited pages | Keep, retry with a reason, or downgrade to can't verify | Code checks the quote first. A different model judges the rest |
 | Decide | All findings | One of four outcomes and the rule that fired | Code only |
 | Human | Findings and draft outcome | Agree, edit or dismiss for each finding, and the final outcome | A person. The graph is paused |
-| Letter | Approved findings | Draft letter with clause references, as text and PDF | Template plus a small model for the opening paragraph |
+| Letter | Approved findings | Draft letter with clause references, as text and PDF | Code only. A template cannot invent a clause **(call)** |
 | Library | The person's edits | One regression case per correction | Code |
+
+**Scanned pages** are copied out once by a vision model during intake. Quotes from them are checked against that copy,
+and they have no highlight, because there are no word positions.
+
+**Lists.** The names in a list of makers are one requirement, not one each. A line that only introduces the clauses
+below it is not checked by itself. Clauses under a "Submittals" article only say what to send in, so they are not
+product requirements. Code applies these three rules after the model has labeled the clauses.
+
+**Met with note** has two uses: a maker or model other than the one the spec is based on, and the same job done by a
+different design that nothing shows to be worse, in a spec that leaves room for other makers.
 
 **Retries.** At most two per finding. After that it becomes can't verify and is flagged for the reviewer.
 
@@ -87,15 +100,17 @@ Only the first five are checked. The rest are listed as "not checked here, and w
 ### Decision rules, in order
 
 1. The submitted document is the wrong type (installation manual, catalog with no product chosen): **revise and
-   resubmit**, unless it already proves a hard failure.
+   resubmit**. It cannot show that a product complies, nor that it does not.
 2. Any `performance`, `material`, `certification` or `warranty` requirement is not met: **rejected**.
 3. The manufacturer clause is not met because the spec names makers and allows no substitution: **rejected**.
 4. Any required data is missing (a critical can't verify): **revise and resubmit**.
-5. A different maker, where substitution is possible, and everything measurable is met: **approved as noted**.
-6. Everything is met with evidence: **approved**.
+5. Something is met with a note, and nothing above applies: **approved as noted**.
+6. Everything is met with evidence: **approved**. When nothing at all could be confirmed, **revise and resubmit**.
 
-A can't verify is critical when the clause is measurable and is the kind of thing this type of data sheet normally
-states. Non-critical ones are shown to the reviewer and do not change the outcome.
+A can't verify is critical when the clause is measurable and an engineer would return the submittal to get the missing
+value: a key rating, size, class, material or selection. The checker answers that question, and the critic answers it
+again when it takes a finding down. A failure that turns out unproven is always critical. Non-critical ones are shown
+to the reviewer and do not change the outcome.
 
 ## Data
 

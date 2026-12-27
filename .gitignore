@@ -14,3 +14,4 @@ web/dist/
 *.pdf
 !gate/**/*.pdf
 .claude/
+gate/calls.jsonl

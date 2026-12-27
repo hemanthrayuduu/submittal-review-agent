@@ -4,6 +4,7 @@ section: "09 51 13"
 product: "CertainTeed Symphony m 70 Rx, item 1222B-RXS-1 (reveal edge, 24 x 24 x 3/4)"
 submittal: {url: "https://www.buildsite.com/pdf/certainteed/Symphony-m-Rx-Symphony-m-Rx-High-NRC-Product-Data-2263977.pdf", sha256: "defd2848a177c910c47efc1e3685b9cb64ffb59d4b65aea34fc6495da19712a0", pages: 3}
 expected_outcome: approved_as_noted
+reviewed_by_human: false
 why: "CertainTeed is a listed comparable manufacturer for ACT-1, and the Symphony m 70 Rx sheet shows 3/4 inch panels with NRC 0.70, CAC 38, LR 0.90, Class A and Type IV Form 2 Pattern E, so every measurable ACT-1 requirement is met. It is not the USG Mars basis of design, so the substitution is noted."
 expected_findings:
   - clause: "2.3.A"

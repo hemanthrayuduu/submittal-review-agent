@@ -4,6 +4,7 @@ section: "22 40 00"
 product: "Kohler Centerpiece K-2264 oval drop-in bathroom sink"
 submittal: {url: "https://resources.kohler.com/webassets/kpna/catalog/pdf/en/K-2264_spec_US-CA_Kohler_en.pdf", sha256: "5bd4fdf0a2eae907afbc823df3fea7f9e4e326a118885a4ea79eafbcab09507b", pages: 2}
 expected_outcome: rejected
+reviewed_by_human: false
 why: "The K-2264 is a 25 in oval drop-in sink with no faucet holes. It is not wall-mounting, not drilled for 1 or 3 faucet holes and not drilled for concealed arm supports, so it fails the wall hung lavatory requirement."
 expected_findings:
   - clause: "2.7.A.2"

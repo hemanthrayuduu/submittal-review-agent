@@ -42,7 +42,8 @@ async def run_set(
 def write_summary(cases: list[Case], results: list[CaseResult], folder: Path) -> Scorecard:
     whole = score(cases, results)
     record = {
-        "written": time.strftime("%Y-%m-%d %H:%M"), "setup": results[0].setup if results else "",
+        "name": folder.name, "set": folder.name.partition("-")[0], "setup": results[0].setup if results else "",
+        "written": time.strftime("%Y-%m-%d %H:%M"),
         "overall": whole.model_dump(), "repeats": [c.model_dump(exclude={"missed"}) for c in by_repeat(cases, results)],
     }  # fmt: skip
     (folder / "summary.json").write_text(json.dumps(record, indent=1))

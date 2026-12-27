@@ -10,3 +10,6 @@ def make_pdf(tmp_path):
         return write_pdf(tmp_path / name, list(pages), **options)
 
     return make
+
+
+pytest_plugins = ["db_fixtures"]

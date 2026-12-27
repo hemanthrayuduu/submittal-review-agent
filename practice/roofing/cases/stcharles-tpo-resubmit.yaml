@@ -4,6 +4,7 @@ section: "07 54 23"
 product: "Carlisle SynTec Sure-Weld TPO (TPO Performance Testing Sell Sheet)"
 submittal: {url: "https://ccm-p-001.sitecorecontenthub.cloud/api/public/content/a3ce0787033746369645d065c4636d7b?v=7b8ad6c5&download=true", sha256: "c4283fd1cefcb2b2ff65f46db64847e4711003b86814ad4a69d6d27fc1bce193", pages: 2}
 expected_outcome: revise_and_resubmit
+reviewed_by_human: false
 why: "The right product from a listed manufacturer, but the document is a marketing sell sheet about test methods, not a product data sheet. It gives no product properties, no color list and does not say the sheet is fabric-reinforced."
 expected_findings:
   - clause: "2.2.A"

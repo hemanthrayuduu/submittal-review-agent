@@ -4,6 +4,7 @@ section: "22 34 00"
 product: "A. O. Smith XP PLUS PWH1000NPM"
 submittal: {url: "https://assets.hotwater.com/damroot/Original/10001/AOSBD25000.pdf", sha256: "c59f6d74b885463e08571b0ad37992eb9226ff83d8e1fb9a230ccc5f911cd87b", pages: 5}
 expected_outcome: approved_as_noted
+reviewed_by_human: false
 why: "The drawings schedule Lochinvar, but the spec allows other complying products. The A. O. Smith sheet shows ASME HLW with 160 psi, ANSI Z21.10.3, 98% thermal efficiency per ASHRAE 90.1, 10:1 turndown, 0-10 VDC, cascade of eight, 120 V single phase, bronze pump, manual reset high limit and zero clearance."
 expected_findings:
   - clause: "1.4.B"

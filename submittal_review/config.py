@@ -22,10 +22,14 @@ class Settings(BaseSettings):
     max_cost_per_review: float = 3.00  # dollars, at list price
 
     data_dir: Path = Path(".data")
+    results_dir: Path = Path("results")  # scorecards shown on the evaluation screen
+    web_dir: Path = Path("web/dist")
     cache_dir: Path = _CACHES / "submittal-review-agent"
     database_url: str = ""  # empty means an embedded Postgres in data_dir, for local work
     max_upload_mb: float = 80
     max_upload_pages: int = 2500
+    read_drawings: bool = False  # look in the drawing set for schedules and notes. See the README for what it brought
+    embeddings: bool = True  # search by meaning as well as by words. Downloads a 70 MB model on first use
 
     def use_claude_cli(self) -> "Settings":
         """The same models through a signed-in Claude Code instead of an API key."""

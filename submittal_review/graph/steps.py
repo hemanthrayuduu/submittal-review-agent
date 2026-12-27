@@ -37,6 +37,7 @@ CLAUSES_PER_CALL = 40
 MOST_SCANNED_PAGES = 20
 PICTURES = 3  # first pages shown as pictures, because a marked model is often only a drawn box or a tick
 MAKER_NAME = 15  # words. Longer than this is a condition of its own
+PAPERWORK = re.compile(r"([\w/]+ ){0,3}submittals?\b(?! review)", re.I)  # articles that only list what to send in
 MAKERS = re.compile(r"manufactur|basis.of.design|products? by|compan(y|ies)", re.I)
 NO_ANSWER = {"refusal", "cut_off", "schema"}  # this one question failed. Anything else is an outage and stops the run
 
@@ -81,13 +82,22 @@ class Steps:
         self._texts.pop(state["submittal_path"], None)
         known = {**state, "transcripts": transcripts}
         book = self.book(state)
+        if not book.sections:
+            raise CannotReview("No spec sections could be read in the project manual. Is it a scan without text?")
         number = state.get("section") or await self._choose_section(book, self.pages(known))
         section = book.find(number)
         if section is None:
-            raise SectionNotFound(f"The spec has no section {normal_number(number) or number}.")
+            raise CannotReview(f"The spec has no section {normal_number(number) or number}.")
         info = {"number": section.number, "title": section.title, "start": section.start, "end": section.end}
-        tell(step="intake", state="done", note=f"Section {section.number} {section.title}, page {section.start}")
-        return {"section_info": info, "transcripts": transcripts}
+        name = f"{section.number} {section.title}"
+        tell(step="intake", state="done", note=f"Section {name}, page {section.start}", section=name)
+        unread = [
+            n for n in range(1, submittal.page_count + 1) if submittal.is_scanned(n) and str(n) not in transcripts
+        ]
+        pages = f"{len(unread)} scanned pages from page {unread[0]} on" if unread else ""
+        why = f"Only the first {MOST_SCANNED_PAGES} scanned pages of a submittal are read."
+        left_out = {"scans": {"clause": "Submittal", "name": pages, "why": why}} if unread else {}
+        return {"section_info": info, "transcripts": transcripts, "not_checked": left_out}
 
     async def _read_scans(self, doc) -> dict[str, str]:
         scanned = [n for n in range(1, doc.page_count + 1) if doc.is_scanned(n)][:MOST_SCANNED_PAGES]
@@ -108,7 +118,7 @@ class Steps:
         ask = f"Spec sections:\n{listing}\n\nFirst pages of the submittal:\n{start}"
         reply = await self._models.ask(Request("section", prompt("section"), ask, SectionChoice))
         if not reply.value.number.strip():
-            raise SectionNotFound("No section of this spec covers the submitted product. Give the section number.")
+            raise CannotReview("No section of this spec covers the submitted product. Give the section number.")
         return reply.value.number
 
     async def requirements(self, state: Review) -> dict:
@@ -117,9 +127,11 @@ class Steps:
         clauses = book.clauses(book.find(state["section_info"]["number"]))
         readable = [c for c in clauses if c.part < 3]
         if not readable:
-            raise SectionNotFound("This section has no numbered clauses that can be read.")
+            raise CannotReview("This section has no numbered clauses that can be read.")
         labels = await self._label(readable)
         listed, not_checked = sort_clauses(readable, labels)
+        if not listed:
+            raise CannotReview("This section has no product requirements to check a data sheet against.")
         if len(readable) < len(clauses):
             not_checked["part-3"] = {"clause": "Part 3", "name": "Execution", "why": WHY_NOT_CHECKED[Kind.EXECUTION]}
         tell(step="requirements", state="done", note=f"{len(listed)} product requirements in {len(clauses)} clauses")
@@ -153,7 +165,8 @@ class Steps:
         ask = f"{called}The submittal has {doc.page_count} pages. The first ones are also shown as pictures.\n\n{text}"
         reply = await self._models.ask(Request("claims", prompt("claims"), ask, Product, images=images))
         product = reply.value
-        tell(step="claims", state="done", note=f"{product.manufacturer} {product.product} ({product.document_name})")
+        name = f"{product.manufacturer} {product.product}".strip()
+        tell(step="claims", state="done", note=f"{name} ({product.document_name})", product=name)
         return {"product": product.model_dump(mode="json")}
 
     async def drawings(self, state: Review) -> dict:
@@ -194,18 +207,17 @@ class Steps:
         """One checker per requirement: all of them the first time, then only the ones that must look again."""
         again = state.get("retry") or {}
         chosen = [r for r in state["requirements"] if r["id"] in again] if again else state["requirements"]
-        makers = [f"{r['clause']}: {r['text']}" for r in state["requirements"] if r["kind"] == Kind.MANUFACTURER]
-        return [
-            Send("check", self._task(state, r, feedback=again.get(r["id"], ""),
-                                     makers=makers if r["kind"] == Kind.MANUFACTURER else []))
-            for r in chosen
-        ]  # fmt: skip
+        return [Send("check", self._task(state, r, feedback=again.get(r["id"], ""))) for r in chosen]
 
     @staticmethod
     def _task(state: Review, requirement: dict, **more: Any) -> dict:
         """What one checker or critic needs to know."""
         task = {k: state.get(k) for k in ("spec_path", "submittal_path", "drawings_path", "section_info", "product")}
         task |= {"transcripts": state.get("transcripts"), "drawing_facts": state.get("drawing_facts")}
+        # Whether other makers are allowed decides how a different design is judged, so everyone gets to see it.
+        task["makers"] = [
+            f"{r['clause']}: {r['text']}" for r in state["requirements"] if r["kind"] == Kind.MANUFACTURER
+        ]
         previous = (state.get("findings") or {}).get(requirement["id"])
         return task | {"requirement": requirement, "previous": previous} | more
 
@@ -214,9 +226,7 @@ class Steps:
         previous = task.get("previous") or {}
         attempt = previous.get("attempts", 0) + 1
         tell(step="check", state="start", id=need.id, attempt=attempt)
-        parts = [f"Submitted: {describe(task['product'])}", f"Spec section {title(task)}", about(need)]
-        if len(task["makers"]) > 1:
-            parts.append("All clauses of this section about makers and substitutions:\n" + "\n".join(task["makers"]))
+        parts = context(task, need)
         if facts := task.get("drawing_facts"):
             lines = "\n".join(f"- page {f['page']}: {f['fact']}" for f in facts)
             parts.append(f"What the drawings say about this product:\n{lines}")
@@ -307,10 +317,8 @@ class Steps:
         need, finding = Requirement(**task["requirement"]), Finding(**task["previous"])
         tell(step="critique", state="start", id=need.id)
         quoted = "\n".join(f'- page {c.page}: "{c.quote}"' for c in finding.citations if c.doc == "submittal")
-        ask = (
-            f"Submitted: {describe(task['product'])}\n\nSpec section {title(task)}\n\n{about(need)}\n\n"
-            f"The reviewer said: {finding.status}\nReason: {finding.reason}\nQuotes:\n{quoted or '- none'}"
-        )
+        said = f"The reviewer said: {finding.status}\nReason: {finding.reason}\nQuotes:\n{quoted or '- none'}"
+        ask = "\n\n".join([*context(task, need), said])
         try:
             reply = await self._models.ask(
                 Request("critique", prompt("critique"), ask, Critique, shared=self._shared(task, need))
@@ -376,8 +384,8 @@ class Steps:
         return {"human": Verdict.model_validate(answer).model_dump(mode="json")}
 
 
-class SectionNotFound(ValueError):
-    """The message is safe to show to a person."""
+class CannotReview(ValueError):
+    """These files or this section cannot be reviewed. The message is safe to show to a person."""
 
 
 def tell(**event: Any) -> None:
@@ -420,9 +428,12 @@ def _kinds(clauses: list[Clause], labels: dict[str, Label]) -> dict[str, str]:
     kinds = {c.id: labels[c.id].kind if c.id in labels else "performance" for c in clauses}
     by_number = {c.clause: c for c in reversed(clauses)}
     for c in clauses:
+        if PAPERWORK.match(c.context):
+            kinds[c.id] = "other_submittal"
         above = by_number.get(_above(c.clause))
         # Names in a list of makers are one requirement together, not one each.
-        if above and kinds[c.id] == "manufacturer" and len(c.text.split()) <= MAKER_NAME:
+        is_name = len(c.text.split()) <= MAKER_NAME and not c.text.rstrip().endswith(":")
+        if above and kinds[c.id] == "manufacturer" and is_name:
             if kinds[above.id] == "manufacturer" or above.text.rstrip().endswith(":"):
                 kinds[c.id] = "part_of_parent"
     for c in clauses:
@@ -454,6 +465,15 @@ def title(state: dict) -> str:
 def about(need: Requirement) -> str:
     where = f"\nIt sits under: {need.context}" if need.context else ""
     return f"Requirement {need.clause}, {need.name} ({need.kind}){where}\nText: {need.text}"
+
+
+def context(task: dict, need: Requirement) -> list[str]:
+    """What the first and the second reader both get to know, apart from the submittal itself."""
+    makers = "\n".join(task["makers"]) or "Nothing. No maker is named, so any maker's product may be submitted."
+    return [
+        f"Submitted: {describe(task['product'])}", f"Spec section {title(task)}", about(need),
+        f"What this section says about makers and substitutions:\n{makers}",
+    ]  # fmt: skip
 
 
 def wrong_document(product: dict) -> str:

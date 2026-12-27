@@ -4,6 +4,7 @@ section: "22 34 00"
 product: "Laars Mighty Therm VW/PW volume water heater, size 1010"
 submittal: {url: "https://www.laars.com/document-library/file/2046", sha256: "a0d93cb9b14fee81e6d9f6e8607e9ceea1c9bca9c728f9916300a4ef46af6b35", pages: 4}
 expected_outcome: revise_and_resubmit
+reviewed_by_human: false
 why: "A listed manufacturer and a copper finned tube heater with ASME 160 psi, but the sheet is an unmarked configuration form: no firing rate is chosen, the HLW stamp is only an option, and turndown, certifications, efficiency and controls are not stated."
 expected_findings:
   - clause: "2.2.C"

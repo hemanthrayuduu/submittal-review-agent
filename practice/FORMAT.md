@@ -49,6 +49,7 @@ section: "09 51 23"
 product: "Armstrong Ultima 1912"    # the exact model being submitted
 submittal: {url: "https://...", sha256: "...", pages: 4}
 expected_outcome: approved          # approved | approved_as_noted | revise_and_resubmit | rejected
+reviewed_by_human: false            # true once a person has opened both PDFs and agrees with this file
 why: "One or two sentences."
 expected_findings:                  # only items an engineer must act on. Empty for approved.
   - clause: "2.03.A.1"              # exact clause path, built from the printed numbering

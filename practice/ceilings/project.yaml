@@ -1,0 +1,5 @@
+id: bloomfield-prosser-library
+name: "Bloomfield Public Library - Prosser Library (1 Tunxis Avenue, Bloomfield, CT 06002), Specifications Volume 1 of 3, Construction Documents Phase"
+publisher: "Town of Bloomfield, Connecticut"
+documents:
+  spec: {url: "https://www.bloomfieldct.gov/DocumentCenter/View/987/Prosser-100-CD-Phase-Specifications-Volume-1-PDF", sha256: "5369716ba324d001912bf9360bdf1148c5e5aca1641384a428682b0f7d76ecbf", pages: 806}

@@ -1,0 +1,5 @@
+id: stcharles-courts
+name: "St. Charles County Elections and Municipal Court Building, GRC 25-128 (Section 075423, TPO Roofing)"
+publisher: "St. Charles County, Missouri (sccmo.org bid document center)"
+documents:
+  spec: {url: "https://sccmo.org/DocumentCenter/View/26945/SECTION-075423--Thermoplastic-Polyolefin-TPO-Roofing?bidId=", sha256: "50bdd3bbc2585b2aa10bbbbbe8e467d77b86e1636fcddb6c9c48a9350b8253b3", pages: 7}

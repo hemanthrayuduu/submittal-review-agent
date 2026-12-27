@@ -1,0 +1,17 @@
+id: hartley-nicor-noted
+project: hartley-hs
+section: "26 51 00"
+product: "NICOR TGL4 Select LED Backlit Troffer, TGL42450SUS8E2 (2x4, 4000K setting)"
+submittal: {url: "https://images.salsify.com/images/w6l9c56olsersxjzengb/TGL42450SUS8E2_SS.pdf", sha256: "4a897e20c4badd08b2d4c7bc584ec034deb624afdd186431bd73c4f970bac272", pages: 4}
+expected_outcome: approved_as_noted
+why: "A different manufacturer from any named in the drawings schedule. The sheet shows 4000K selectable, 84 CRI measured at 4000K (LM-79), TM-21 L70 above 54,000 hours, 0-10V dim-to-off, cULus 1598 damp listing and delivered lumens, so it meets every measurable item. Accept as a comparable product, subject to confirmation against the Light Fixture Schedule."
+expected_findings:
+  - clause: "2.1.A"
+    status: MET_WITH_NOTE
+    requirement: "provide the products specified in the Light Fixture Schedule"
+    spec_page: 263
+    spec_quote: "provide the products specified in the Light Fixture Schedule shown on the drawings"
+    submittal_page: 1
+    submittal_quote: "Select LED Backlit Troffer"
+    keywords: ["nicor", "light fixture schedule", "equal", "substitution", "manufacturer"]
+    note: "Product meets the measurable requirements but is not necessarily the scheduled product; accept as an equal after the engineer checks it against the schedule."

@@ -1,0 +1,53 @@
+id: sedgwick-heater-resubmit
+project: sedgwick-adf-water-heaters
+section: "22 34 00"
+product: "Laars Mighty Therm VW/PW volume water heater, size 1010"
+submittal: {url: "https://www.laars.com/document-library/file/2046", sha256: "a0d93cb9b14fee81e6d9f6e8607e9ceea1c9bca9c728f9916300a4ef46af6b35", pages: 4}
+expected_outcome: revise_and_resubmit
+why: "A listed manufacturer and a copper finned tube heater with ASME 160 psi, but the sheet is an unmarked configuration form: no firing rate is chosen, the HLW stamp is only an option, and turndown, certifications, efficiency and controls are not stated."
+expected_findings:
+  - clause: "2.2.C"
+    status: CANNOT_VERIFY
+    requirement: "turndown ratio"
+    spec_page: 197
+    spec_quote: "for a turndown ratio of 5:1"
+    submittal_page: 1
+    submittal_quote: "Motorized Modulation"
+    keywords: ["turndown", "5:1", "modulation", "firing"]
+    note: "Firing rate options are listed (on-off, two-stage, four-stage, motorized modulation) but none is selected and no turndown ratio is given."
+  - clause: "2.2.A.2"
+    status: CANNOT_VERIFY
+    requirement: "ASME HLW stamp and National Board listing"
+    spec_page: 197
+    spec_quote: "heater shall bear the ASME \"HLW\" stamp for 160 psi working pressure and shall be National Board listed."
+    submittal_page: 1
+    submittal_quote: "ASME \"H\" stamp"
+    keywords: ["hlw", "stamp", "national board", "160 psi"]
+    note: "Standard equipment is the ASME H stamp; the HLW stamp is only an unselected option and National Board listing is not mentioned."
+  - clause: "1.4.D"
+    status: CANNOT_VERIFY
+    requirement: "ANSI standards and AGA certification label"
+    spec_page: 195
+    spec_quote: "ANSI Compliance:  Provide gas water heaters that comply with ANSI standards for gas water heaters and related products and that bear AGA certification label."
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["ansi", "aga", "csa", "certification", "z21.10.3"]
+    note: "The sheet gives no ANSI or CSA/AGA certification."
+  - clause: "1.4.F"
+    status: CANNOT_VERIFY
+    requirement: "ASHRAE 90.1 thermal efficiency"
+    spec_page: 196
+    spec_quote: "Comply with performance efficiencies prescribed for the following:"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["ashrae", "90.1", "thermal", "efficiency"]
+    note: "No thermal efficiency is stated, only input and output."
+  - clause: "2.2.I.2"
+    status: CANNOT_VERIFY
+    requirement: "built-in cascade and 0-10 VDC BMS input"
+    spec_page: 197
+    spec_quote: "have built-in “Cascade” to sequence and rotate while maintaining modulation of up to eight water heaters"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["cascade", "eight", "0-10", "bms", "controller"]
+    note: "Only optional external controller connections are listed; no cascade sequencer or 0-10 VDC input is shown."

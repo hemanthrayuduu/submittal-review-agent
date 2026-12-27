@@ -1,0 +1,26 @@
+id: stcharles-tpo-rejected
+project: stcharles-courts
+section: "07 54 23"
+product: "Johns Manville JM EPDM NR 60 mil"
+submittal: {url: "https://www.jm.com/content/dam/jm/global/en/commercial-roofing/Data%20sheets/JM%20EPDM%20Data%20Sheets/RS-3005_JMEPDMNR60mil.pdf", sha256: "7c47494d35db1ef9ca3e34dd1df178d7c62022a235480e26b67301f282e885a5", pages: 2}
+expected_outcome: rejected
+why: "Johns Manville is a listed manufacturer, but this is a non-reinforced black EPDM membrane (ASTM D4637), not a fabric-reinforced gray TPO sheet to ASTM D6878. It is the wrong membrane type and the wrong color."
+expected_findings:
+  - clause: "2.2.A"
+    status: NOT_MET
+    requirement: "TPO sheet standard and construction"
+    spec_page: 2
+    spec_quote: "Fabric-Reinforced TPO Sheet: ASTM D 6878, internally fabric- or scrim-reinforced"
+    submittal_page: 1
+    submittal_quote: "Nonreinforced, cured EPDM"
+    keywords: ["epdm", "tpo", "d6878", "d4637", "nonreinforced", "reinforced"]
+    note: "The product is non-reinforced EPDM to ASTM D4637 Type I, not reinforced TPO to ASTM D6878."
+  - clause: "2.2.A.2"
+    status: NOT_MET
+    requirement: "exposed face color"
+    spec_page: 2
+    spec_quote: "Exposed Face Color: Gray"
+    submittal_page: 1
+    submittal_quote: "Color Black"
+    keywords: ["color", "black", "gray"]
+    note: "The sheet lists the membrane color as black; gray is required."

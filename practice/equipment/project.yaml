@@ -1,0 +1,6 @@
+id: sedgwick-adf-water-heaters
+name: "Sedgwick County Adult Detention Facility - Domestic Water Heater Replacement (RFB 26-0003, Schaefer 5278.53)"
+publisher: "Sedgwick County, Kansas (Purchasing Department)"
+documents:
+  spec:     {url: "https://www.sedgwickcounty.org/media/70809/527853-sedgwick-county-adf-mech-replacement-spec.pdf", sha256: "d917e5e038f860abe6f36f69b678dfe6519743eb4e5500d8dc46f9ba085ec3fe", pages: 295}
+  drawings: {url: "https://www.sedgwickcounty.org/media/70942/26-0003a1.pdf", sha256: "441ed292655380161e168c4a56cf09bb655e2f5c7449829e2c596967cd41efb8", pages: 5}

@@ -1,0 +1,36 @@
+project: snellville-briscoe-park
+section: "22 40 00"
+title: "Plumbing Fixtures"
+start_page: 763
+end_page: 774
+requirements:
+  - {clause: "1.5.B", requirement: "accessibility", value: "2010 ADA Standards for Accessible Design for fixtures for people with disabilities", measurable: true}
+  - {clause: "1.5.C", requirement: "water flow and consumption", value: "Energy Policy Act (Public Law 102-486) flow and consumption rates", measurable: true}
+  - {clause: "1.5.D", requirement: "potable water materials", value: "NSF 61 for fixture materials in contact with potable water", measurable: true}
+  - {clause: "1.5.F.1", requirement: "enameled cast-iron fixtures standard", value: "ASME A112.19.1M", measurable: true}
+  - {clause: "1.5.F.3", requirement: "stainless-steel residential sinks standard", value: "ASME A112.19.3", measurable: true}
+  - {clause: "1.5.F.4", requirement: "vitreous-china fixtures standard", value: "ASME A112.19.2M", measurable: true}
+  - {clause: "1.5.G.4", requirement: "faucets standard", value: "ASME A112.18.1", measurable: true}
+  - {clause: "1.5.G.8", requirement: "NSF potable-water materials for lavatory and sink faucets", value: "NSF 61", measurable: true}
+  - {clause: "1.5.G.11", requirement: "brass waste fittings standard", value: "ASME A112.18.2", measurable: true}
+  - {clause: "2.1.A.1", requirement: "countertop lavatory faucet manufacturer", value: "Chicago Etronic 80 Series (basis of design), Moen Commercial, Sloan, Symmons, Zurn or American Standard", measurable: true}
+  - {clause: "2.1.A.2", requirement: "countertop lavatory faucet description and flow", value: "deck mount single hole, ADA, battery powered sensor, vandal proof pressure compensating laminar flow outlet, 0.5 gpm", measurable: true}
+  - {clause: "2.1.A.3", requirement: "faucet warranty", value: "unconditional warranty of 5 years with warranty letter", measurable: true}
+  - {clause: "2.2.A.1", requirement: "flushometer manufacturer", value: "Sloan, Zurn or TOTO", measurable: true}
+  - {clause: "2.2.A.2", requirement: "flushometer description", value: "battery powered sensored, brass body, non-hold-open, control stop with check valve, vacuum breaker, chrome plated, ADA handle on accessible fixtures", measurable: true}
+  - {clause: "2.2.A.6", requirement: "water closet flush valve flow", value: "1.28 gpf", measurable: true}
+  - {clause: "2.2.A.7", requirement: "urinal flush valve flow", value: "0.5 gpf", measurable: true}
+  - {clause: "2.3.A.2", requirement: "toilet seat description", value: "molded solid plastic, open front without cover, elongated, SC hinge, commercial class, white", measurable: true}
+  - {clause: "2.4.A.2", requirement: "protective shielding pipe covers", value: "manufactured plastic wraps complying with ADA", measurable: true}
+  - {clause: "2.5.A", requirement: "wall hung lavatory and water cooler support", value: "commercial floor mounted carrier with rectangular steel uprights and welded feet", measurable: true}
+  - {clause: "2.6.A.2", requirement: "water closet description", value: "accessible, floor-mounting, floor-outlet, white, elongated, 1.28 gpf vitreous china, top spud", measurable: true}
+  - {clause: "2.7.A.1", requirement: "wall hung lavatory manufacturer", value: "American Standard, Kohler, Zurn or Sloan", measurable: true}
+  - {clause: "2.7.A.2", requirement: "wall hung lavatory description", value: "accessible, wall-mounting, white vitreous china, 1 or 3-hole drilling, nominal 20 in x 18 in with backsplash, drilled for concealed arm supports", measurable: true}
+  - {clause: "2.8.A.2", requirement: "urinal description", value: "accessible, wall-mounting, 2 in back-outlet, vitreous china, 3/4 in top spud, 1/8 gallon per flush", measurable: true}
+  - {clause: "2.9.A.2", requirement: "mop receptor basin description", value: "flush-to-wall, floor-mounting cast iron, 28 in x 28 in, 13 in high curbs, 8 in drop front, 3 in drain with grid strainer", measurable: true}
+  - {clause: "2.10.A.2", requirement: "service sink faucet description", value: "polished chrome plated cast brass, integral check stops, vandal resistant four arm handles, 3/4 in hose thread, brass vacuum breaker, ASSE 1001", measurable: true}
+  - {clause: "2.11.A.1", requirement: "countertop sink faucet manufacturer", value: "Chicago 786 Series (basis), Elkay, Just, Kohler or Delta 120-LF (basis)", measurable: true}
+  - {clause: "2.11.A.2", requirement: "countertop sink faucet description", value: "deck-mounted manual, 8 in centers, 5-1/4 in swing gooseneck spout, 2.0 gpm vandal resistant aerator, 1/2 in inlet shanks", measurable: true}
+  - {clause: "2.12.A.1", requirement: "drop-in stainless-steel sink manufacturer", value: "Elkay, Just, Kohler or Moen", measurable: true}
+  - {clause: "2.12.A.2", requirement: "drop-in stainless-steel sink description", value: "single or two compartment, drop-in, self-rimming, 18-gauge, 300 series stainless steel", measurable: true}
+  - {clause: "2.13.A.3", requirement: "dishwasher air-gap fitting", value: "plastic body, chrome-plated brass cover, at least 5 gpm, at least 5 psig at 140 deg F, 5/8 in ID inlet, 7/8 in ID outlet", measurable: true}

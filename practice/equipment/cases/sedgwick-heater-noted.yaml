@@ -1,0 +1,17 @@
+id: sedgwick-heater-noted
+project: sedgwick-adf-water-heaters
+section: "22 34 00"
+product: "A. O. Smith XP PLUS PWH1000NPM"
+submittal: {url: "https://assets.hotwater.com/damroot/Original/10001/AOSBD25000.pdf", sha256: "c59f6d74b885463e08571b0ad37992eb9226ff83d8e1fb9a230ccc5f911cd87b", pages: 5}
+expected_outcome: approved_as_noted
+why: "The drawings schedule Lochinvar, but the spec allows other complying products. The A. O. Smith sheet shows ASME HLW with 160 psi, ANSI Z21.10.3, 98% thermal efficiency per ASHRAE 90.1, 10:1 turndown, 0-10 VDC, cascade of eight, 120 V single phase, bronze pump, manual reset high limit and zero clearance."
+expected_findings:
+  - clause: "1.4.B"
+    status: MET_WITH_NOTE
+    requirement: "product options and substitutions: other manufacturers' complying products"
+    spec_page: 195
+    spec_quote: "Other manufacturers' products complying with requirements may be considered."
+    submittal_page: 4
+    submittal_quote: "The gas-fired automatic circulating water heater(s) shall be A. O. Smith XP PLUS model PWH"
+    keywords: ["a. o. smith", "lochinvar", "substitution", "basis of design", "complying"]
+    note: "A different manufacturer than the scheduled Lochinvar Power-Fin. It meets the measurable requirements. The note is to record the substitution and to coordinate venting (the sheet is Category IV direct vent) and direct spark ignition with the drawings."

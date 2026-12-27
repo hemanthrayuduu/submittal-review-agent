@@ -1,0 +1,44 @@
+id: bloomfield-cortega-rejected
+project: bloomfield-prosser-library
+section: "09 51 13"
+product: "Armstrong Cortega 704 (24 x 24 x 5/8 angled tegular)"
+submittal: {url: "https://www.armstrongceilings.com/content/dam/armstrongceilings/commercial/north-america/data-sheets/data-sheet-cortega.pdf", sha256: "5e143d4584e01f08417905b4147b210d40584f33af6cce2539ad0638aa342190", pages: 2}
+expected_outcome: rejected
+why: "Armstrong is a listed manufacturer, but Cortega 704 is a 5/8 inch standard panel with NRC 0.55, CAC 33 and LR 0.80. It fails the ACT-1 minimums for NRC, CAC, light reflectance and thickness."
+expected_findings:
+  - clause: "2.3.E"
+    status: NOT_MET
+    requirement: "ACT-1 noise reduction coefficient"
+    spec_page: 651
+    spec_quote: "NRC:  Not less than 0.70"
+    submittal_page: 2
+    submittal_quote: "704 24 x 24 x 5/8\" 0.55 33"
+    keywords: ["nrc", "0.55", "0.70", "704"]
+    note: "NRC 0.55 is below the required 0.70."
+  - clause: "2.3.F"
+    status: NOT_MET
+    requirement: "ACT-1 ceiling attenuation class"
+    spec_page: 651
+    spec_quote: "CAC:  Not less than 35."
+    submittal_page: 2
+    submittal_quote: "704 24 x 24 x 5/8\" 0.55 33"
+    keywords: ["cac", "33", "35", "ceiling attenuation"]
+    note: "CAC 33 is below the required 35."
+  - clause: "2.3.D"
+    status: NOT_MET
+    requirement: "ACT-1 light reflectance"
+    spec_page: 651
+    spec_quote: "LR:  Not less than 0.90"
+    submittal_page: 2
+    submittal_quote: "33 N/A Class A 0.80"
+    keywords: ["light", "reflectance", "0.80", "0.90", "lr"]
+    note: "Light reflectance 0.80 is below the required 0.90."
+  - clause: "2.3.H"
+    status: NOT_MET
+    requirement: "ACT-1 thickness"
+    spec_page: 651
+    spec_quote: "Thickness:  3/4 inch."
+    submittal_page: 2
+    submittal_quote: "704 24 x 24 x 5/8\" 0.55 33"
+    keywords: ["thickness", "5/8", "3/4", "inch"]
+    note: "Panel is 5/8 inch thick; 3/4 inch is required."

@@ -1,0 +1,87 @@
+"""Command line: fetch data, run evaluations."""
+
+import asyncio
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from submittal_review.config import Settings, settings
+
+app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
+fetch_app = typer.Typer(no_args_is_help=True, help="Download public documents.")
+eval_app = typer.Typer(no_args_is_help=True, help="Measure a setup.")
+app.add_typer(fetch_app, name="fetch")
+app.add_typer(eval_app, name="eval")
+
+Setup = Annotated[str, typer.Option(help="single, graph, graph-no-critic, graph-small-checker or graph-drawings")]
+Local = Annotated[bool, typer.Option("--local", help="Use the Claude Code signed in on this computer, not an API key")]
+Parallel = Annotated[int, typer.Option(help="Cases at the same time")]
+Repeat = Annotated[int, typer.Option(help="Times to run every case")]
+Tag = Annotated[str, typer.Option(help="Name for this run. The same name continues it")]
+Only = Annotated[str, typer.Option(help="Only cases whose id contains this")]
+
+
+@fetch_app.command("practice")
+def fetch_practice() -> None:
+    """The practice set: project manuals and data sheets, from their publishers."""
+    from submittal_review.evals import practice
+
+    problems = practice.fetch(settings().cache_dir)
+    for problem in problems:
+        typer.echo(f"Could not get {problem}", err=True)
+    raise typer.Exit(1 if problems else 0)
+
+
+@fetch_app.command("benchmark")
+def fetch_benchmark() -> None:
+    """AEC-Bench submittal cases, about 200 MB."""
+    from submittal_review.evals import benchmark
+
+    benchmark.fetch(settings().cache_dir)
+    typer.echo(f"{len(benchmark.cases(settings().cache_dir))} cases ready")
+
+
+@eval_app.command("practice")
+def eval_practice(setup: Setup = "graph", repeat: Repeat = 1, parallel: Parallel = 2, tag: Tag = "latest",
+                  only: Only = "", local: Local = False) -> None:  # fmt: skip
+    """Score a setup on the practice set. Tune on this one."""
+    from submittal_review.evals import practice
+
+    _evaluate("practice", practice.load(settings().cache_dir), setup, repeat, parallel, tag, only, local)
+
+
+@eval_app.command("benchmark")
+def eval_benchmark(setup: Setup = "graph", repeat: Repeat = 1, parallel: Parallel = 2, tag: Tag = "latest",
+                   only: Only = "", level: str = "all", local: Local = False) -> None:  # fmt: skip
+    """Score a setup on AEC-Bench. Never tune on this one."""
+    from submittal_review.evals import benchmark
+
+    _evaluate("benchmark", benchmark.cases(settings().cache_dir, level), setup, repeat, parallel, tag, only, local)
+
+
+def _evaluate(name, cases, setup, repeat, parallel, tag, only, local) -> None:
+    from submittal_review.evals.run import run_set, table
+
+    cases = [c for c in cases if only in c.id]
+    if not cases:
+        raise typer.BadParameter("No cases. Has the set been fetched?")
+    chosen = settings().use_claude_cli() if local else settings()
+    folder = Path("runs") / f"{name}-{setup}-{tag}"
+    results = asyncio.run(run_set(cases, _runner(setup, chosen), folder, repeats=repeat, parallel=parallel,
+                                  say=typer.echo))  # fmt: skip
+    typer.echo(f"\n{name}, {setup}, {len(cases)} cases\n{table(cases, results)}\nSaved in {folder}")
+
+
+def _runner(setup: str, chosen: Settings):
+    if setup == "single":
+        from submittal_review.evals import single_agent
+
+        _, _, rest = chosen.model_mid.partition(":")
+        model, _, _ = rest.partition("/")
+        return lambda case, repeat: single_agent.run(case, model, "medium", repeat=repeat)
+    raise typer.BadParameter(f"Unknown setup {setup!r}")
+
+
+if __name__ == "__main__":
+    app()

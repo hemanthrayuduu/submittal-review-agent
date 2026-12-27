@@ -1,0 +1,5 @@
+id: snellville-briscoe-park
+name: "SNELLVILLE BRISCOE PARK COMMUNITY RECREATION CENTER"
+publisher: "City of Snellville, Georgia"
+documents:
+  spec: {url: "https://www.snellville.gov/sites/default/files/uploads/administration/bid-docs/briscoe-park-project-manual-12.9.24.pdf", sha256: "bcf0924e27b39a2a9e2590c6b96e4726a1f4469f82280b33798b82ae4c6d321f", pages: 1098}

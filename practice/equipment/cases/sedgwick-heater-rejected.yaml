@@ -1,0 +1,26 @@
+id: sedgwick-heater-rejected
+project: sedgwick-adf-water-heaters
+section: "22 34 00"
+product: "Lochinvar Copper-Fin II CFN2072PM package system"
+submittal: {url: "https://lochinvar.com/lit/CFP-Sub-18.pdf", sha256: "a7d3ba77935b2a97550bd64fe3e8a0b6300f77a2fb6b95a67247ccab5c531a07", pages: 3}
+expected_outcome: rejected
+why: "The Copper-Fin II is limited to 4:1 turndown, below the required 5:1, and is ASME H stamped rather than HLW stamped."
+expected_findings:
+  - clause: "2.2.C"
+    status: NOT_MET
+    requirement: "turndown ratio"
+    spec_page: 197
+    spec_quote: "for a turndown ratio of 5:1"
+    submittal_page: 2
+    submittal_quote: "Proportional Firing up to 4:1 Turndown"
+    keywords: ["turndown", "4:1", "5:1", "proportional"]
+    note: "4:1 is below the required 5:1."
+  - clause: "2.2.A.2"
+    status: NOT_MET
+    requirement: "ASME HLW stamp"
+    spec_page: 197
+    spec_quote: "heater shall bear the ASME \"HLW\" stamp for 160 psi working pressure and shall be National Board listed."
+    submittal_page: 2
+    submittal_quote: "ASME Certified, “H” Stamped"
+    keywords: ["hlw", "h stamp", "asme", "national board"]
+    note: "The sheet shows an H stamp (boiler class), not the required HLW water heater stamp, and does not mention National Board listing."

@@ -1,0 +1,53 @@
+id: bloomfield-mars-resubmit
+project: bloomfield-prosser-library
+section: "09 51 13"
+product: "USG Mars Acoustical Panels (Health Product Declaration, not a data sheet)"
+submittal: {url: "https://www.buildsite.com/pdf/usg/Mars-Acoustical-Panels-Environmentally-Responsive-Documentation-2977356.pdf", sha256: "9a0704f577364c63573a392c27cf1be1ff48f14aec883b10ab923f3fc8c2e2ff", pages: 12}
+expected_outcome: revise_and_resubmit
+why: "The product is the ACT-1 basis of design, but the document sent is a Health Product Declaration listing chemical contents. It gives no NRC, CAC, light reflectance, thickness, edge or ASTM E1264 classification, so the performance requirements cannot be checked."
+expected_findings:
+  - clause: "2.3.E"
+    status: CANNOT_VERIFY
+    requirement: "ACT-1 noise reduction coefficient"
+    spec_page: 651
+    spec_quote: "NRC:  Not less than 0.70"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["nrc", "noise", "reduction", "0.70", "missing"]
+    note: "The declaration states no NRC value."
+  - clause: "2.3.F"
+    status: CANNOT_VERIFY
+    requirement: "ACT-1 ceiling attenuation class"
+    spec_page: 651
+    spec_quote: "CAC:  Not less than 35."
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["cac", "ceiling", "attenuation", "35", "missing"]
+    note: "The declaration states no CAC value."
+  - clause: "2.3.D"
+    status: CANNOT_VERIFY
+    requirement: "ACT-1 light reflectance"
+    spec_page: 651
+    spec_quote: "LR:  Not less than 0.90"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["light", "reflectance", "lr", "0.90", "missing"]
+    note: "Only says 'high light reflectance values' with no number."
+  - clause: "2.3.B.1"
+    status: CANNOT_VERIFY
+    requirement: "ACT-1 ASTM E 1264 type and form"
+    spec_page: 651
+    spec_quote: "Type IV, mineral base with membrane-faced overlay; Form 1 and 2."
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["type", "form", "astm", "e1264", "classification"]
+    note: "No ASTM E1264 classification is given."
+  - clause: "2.3.H"
+    status: CANNOT_VERIFY
+    requirement: "ACT-1 thickness"
+    spec_page: 651
+    spec_quote: "Thickness:  3/4 inch."
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["thickness", "3/4", "inch", "size", "missing"]
+    note: "No panel thickness, size or edge detail is given."

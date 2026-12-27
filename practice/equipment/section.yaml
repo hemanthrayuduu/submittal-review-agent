@@ -1,0 +1,42 @@
+# Note on clause paths: the printed section has headings but no printed numbers. Paths follow the implied
+# order: Part 1 articles 1.1 Related Documents, 1.2 Summary, 1.3 Submittals, 1.4 Quality Assurance (paragraphs A-F
+# in printed order), 1.5 Warranty; Part 2 articles 2.1 Manufacturers, 2.2 Commercial Gas Water Heaters (unlettered
+# paragraphs lettered A, B, C ... in printed order), 2.3 Compression Tanks, 2.4 Water Heater Accessories.
+# Drawings (addendum 1 sheet M70.1) schedule Lochinvar Power-Fin PFN water heaters (GWH-1..6) with Lochinvar RGA tanks.
+# measurable: false items are construction details a data sheet normally does not carry (the spec asks for a signed
+# product certificate, 1.3.C), tank items (separate scheduled item with its own submittal), warranties (separate
+# written special warranty), and wording that conflicts with the drawings (Category II flue vs drawing notes for
+# Category III / closed combustion PVC venting; ASME Section VIII vs the HLW (Section IV) stamp also required).
+project: sedgwick-adf-water-heaters
+section: "22 34 00"
+title: "Fuel-Fired Domestic Water Heaters"
+start_page: 195
+end_page: 201
+requirements:
+  - {clause: "1.4.C", requirement: "electrical components listed and labeled per NFPA 70", value: "listed and labeled by an accepted testing agency", measurable: false}
+  - {clause: "1.4.D", requirement: "ANSI compliance and AGA certification label", value: "complies with ANSI gas water heater standards, bears AGA label", measurable: true}
+  - {clause: "1.4.E", requirement: "ASME Section VIII fabrication", value: "ASME BPVC Section VIII Division 1", measurable: false}
+  - {clause: "1.4.F", requirement: "ASHRAE 90.1 efficiency", value: "meets ASHRAE 90.1 minimum thermal efficiency for commercial water heaters", measurable: true}
+  - {clause: "1.5.B.B.1", requirement: "storage tank warranty", value: "5 years", measurable: false}
+  - {clause: "1.5.B.B.2", requirement: "circulator warranty", value: "1 year", measurable: false}
+  - {clause: "1.5.B.B.3", requirement: "burner assembly warranty", value: "5 years", measurable: false}
+  - {clause: "2.1.A", requirement: "listed manufacturers", value: "Lochinvar, Raypak, A. O. Smith or Teledyne Laars", measurable: true}
+  - {clause: "2.2.A.1", requirement: "heat exchanger construction", value: "copper finned tubes, 7 fins per inch, glass-lined cast iron headers, gasketless", measurable: false}
+  - {clause: "2.2.A.2", requirement: "ASME HLW stamp, working pressure, National Board", value: "ASME HLW stamp for 160 psi working pressure, National Board listed", measurable: true}
+  - {clause: "2.2.B", requirement: "combustion chamber and burner", value: "stainless steel sealed combustion chamber, ceramic burner", measurable: false}
+  - {clause: "2.2.C", requirement: "turndown ratio", value: "5:1, firing 20 to 100 percent of rated input", measurable: true}
+  - {clause: "2.2.D", requirement: "combustion air blower", value: "pulse width modulation blower with pre- and post-purge", measurable: false}
+  - {clause: "2.2.F.1", requirement: "jacket", value: "18 gauge pre-painted steel jacket", measurable: false}
+  - {clause: "2.2.F.2", requirement: "clearance to combustibles", value: "zero clearance left and right, combustible floors", measurable: true}
+  - {clause: "2.2.G", requirement: "factory safeties", value: "flow switch and factory-installed ASME temperature and pressure relief valve", measurable: true}
+  - {clause: "2.2.I.1", requirement: "BMS input", value: "0-10 VDC input for BMS control", measurable: true}
+  - {clause: "2.2.I.2", requirement: "built-in cascade", value: "cascade of up to eight water heaters, no external controller", measurable: true}
+  - {clause: "2.2.I.3", requirement: "supply voltage", value: "120 V, 60 Hz, single phase", measurable: true}
+  - {clause: "2.2.K.1", requirement: "high limit", value: "adjustable manual reset high limit", measurable: true}
+  - {clause: "2.2.K.2", requirement: "ignition", value: "electronically proven hot surface ignition", measurable: false}
+  - {clause: "2.2.M", requirement: "flue category", value: "Category II negative draft flue, combustion air from room", measurable: false}
+  - {clause: "2.2.N", requirement: "circulating pump", value: "all bronze, 120 V, 60 Hz, 1 phase", measurable: true}
+  - {clause: "2.2.Q.1", requirement: "storage tank working pressure and code", value: "ASME construction, 125 psi working pressure", measurable: false}
+  - {clause: "2.2.Q.2", requirement: "storage tank lining and warranty", value: "glass lined, 5 year limited warranty", measurable: false}
+  - {clause: "2.3.A", requirement: "compression tank", value: "125 psig working pressure, NSF 61 lining", measurable: false}
+  - {clause: "2.4.A", requirement: "relief valves", value: "ANSI Z21.22 combination temperature and pressure relief valve", measurable: false}

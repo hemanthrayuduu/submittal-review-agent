@@ -1,0 +1,26 @@
+id: snellville-lavatory-resubmit
+project: snellville-briscoe-park
+section: "22 40 00"
+product: "Kohler Greenwich K-2032 wall-mount lavatory (installation guide submitted)"
+submittal: {url: "https://techcomm.kohler.com/techcomm/pdf/1208746-2.pdf", sha256: "315d62c56d8706c8c38f12af067877ec2066163e4a4dce25bbf7ca952e1dc841", pages: 36}
+expected_outcome: revise_and_resubmit
+why: "The document sent is Kohler's installation and care guide for wall-mount sinks K-1997 and K-1999, not product data for the scheduled lavatory. It does not state the model, color, nominal size, drilling or concealed arm provision, and does not confirm accessibility compliance."
+expected_findings:
+  - clause: "2.7.A.2"
+    status: CANNOT_VERIFY
+    requirement: "wall hung lavatory description"
+    spec_page: 768
+    spec_quote: "Accessible, wall-mounting, white, vitreous-china fixture with 1 or 3-hole"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["vitreous", "china", "wall", "drilling", "size", "concealed"]
+    note: "The guide is for K-1997 and K-1999 and gives no material, color, nominal size, faucet hole count or concealed arm drilling for the scheduled lavatory."
+  - clause: "1.5.B"
+    status: CANNOT_VERIFY
+    requirement: "accessibility"
+    spec_page: 764
+    spec_quote: "Comply with requirements in the 2010 ADA Standards for Accessible"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["ada", "accessible", "compliance", "lavatory"]
+    note: "The guide only lists ADA/TAS mounting dimensions and does not state that the fixture complies with ADA. Product data is needed."

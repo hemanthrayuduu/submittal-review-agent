@@ -1,0 +1,35 @@
+id: hartley-installguide-resubmit
+project: hartley-hs
+section: "26 51 00"
+product: "NICOR TGL4 LED Troffer installation instructions (wrong document, data sheet not sent)"
+submittal: {url: "https://images.salsify.com/images/ekjykvdyzab4xc1apt7d/TGL42450SUS8E2_ii.pdf", sha256: "1b743b113e3a3f7a7925009e245e4a7444b53c343c58d582ae5de82f130b3534", pages: 3}
+expected_outcome: revise_and_resubmit
+why: "The submittal is the installation instruction and warranty leaflet, not a product data sheet. It gives no CCT, CRI, rated life, listing or lumen data."
+expected_findings:
+  - clause: "2.3.A"
+    status: CANNOT_VERIFY
+    requirement: "LED color temperature and CRI"
+    spec_page: 264
+    spec_quote: "4000 K and 82 CRI"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["cct", "4000", "cri", "82", "color"]
+    note: "The document does not state color temperature or CRI."
+  - clause: "2.2.G.2"
+    status: CANNOT_VERIFY
+    requirement: "LED life L70/50,000 hours"
+    spec_page: 263
+    spec_quote: "LED lamp life shall be rated at 50,000 hours at a lumen depreciation of 70%"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["l70", "50,000", "life", "lumen"]
+    note: "No rated life or lumen maintenance is given."
+  - clause: "1.4.A"
+    status: CANNOT_VERIFY
+    requirement: "listed and labeled by UL"
+    spec_page: 262
+    spec_quote: "listed and labeled by UL where available"
+    submittal_page: null
+    submittal_quote: null
+    keywords: ["ul", "listed", "labeled", "listing"]
+    note: "No listing or damp location rating is stated in the document."

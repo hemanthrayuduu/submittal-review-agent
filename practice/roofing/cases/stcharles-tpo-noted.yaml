@@ -1,0 +1,17 @@
+id: stcharles-tpo-noted
+project: stcharles-courts
+section: "07 54 23"
+product: "IKO InnoviTPO 60-Mil Single-Ply Membrane"
+submittal: {url: "https://www.iko.com/comm/documents/pds-iko-innovitpo-60-mil", sha256: "2e1843832394d95ce178a795d3c16ccfe86580590fe764dd7def7ba8230ea96a", pages: 2}
+expected_outcome: approved_as_noted
+why: "IKO is not one of the five manufacturers named in the section, but the section allows substitution requests, and the IKO data sheet shows an ASTM D6878 scrim-reinforced 60-mil sheet offered in grey. Approve as a substitution, with the note that the substitution request letter is still needed."
+expected_findings:
+  - clause: "2.1.B"
+    status: MET_WITH_NOTE
+    requirement: "substitutions"
+    spec_page: 2
+    spec_quote: "Substitutions: Request for substitutions will be considered."
+    submittal_page: 1
+    submittal_quote: "Meets or exceeds the requirements of ASTM D6878."
+    keywords: ["substitution", "iko", "not listed", "d6878", "60", "grey"]
+    note: "IKO is not a listed manufacturer; accepted as a substitution because the sheet meets D6878, 60 mil nominal and offers grey. The substitution request letter on letterhead is required by the section."

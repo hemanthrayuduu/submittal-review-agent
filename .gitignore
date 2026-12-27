@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.data/
+runs/
+node_modules/
+web/dist/
+*.tsbuildinfo
+.DS_Store
+# PDFs belong to their publishers. Only the synthetic gate set is committed.
+*.pdf
+!gate/**/*.pdf
+.claude/

@@ -1,0 +1,19 @@
+Copyright (c) 2026 Hemanth Rayudu. All rights reserved.
+
+This code is public so that it can be read and evaluated.
+
+You may read it, and you may download it and run it on your own computer to evaluate it. Every other use needs written
+permission from the copyright holder. That includes copying it into other work, changing it for use, distributing it,
+selling it, and offering it to others as a service.
+
+The software is provided "as is", without warranty of any kind, express or implied. The copyright holder is not liable
+for any claim, damages or other liability arising from the software or its use. It drafts; it does not decide. Check
+every result before relying on it.
+
+Parts made by others keep their own terms:
+
+- The packages this code depends on (see pyproject.toml, uv.lock and web/package.json) are not included here and have
+  their own licenses.
+- AEC-Bench (Apache License 2.0, Nomic AI) is downloaded at run time and is not included here.
+- Project manuals and product data sheets are linked, not included. They belong to their publishers. Short quotes from
+  them appear in practice/ to identify the requirement being tested.

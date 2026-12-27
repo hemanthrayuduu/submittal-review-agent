@@ -1,0 +1,52 @@
+project: bloomfield-prosser-library
+section: "09 51 13"
+title: "Acoustical Panel Ceilings"
+start_page: 649
+end_page: 657
+requirements:
+  - {clause: "2.1.A", requirement: "seismic performance of acoustical ceiling", value: "withstand earthquake motions per ASCE/SEI 7", measurable: false}
+  - {clause: "2.1.B.1", requirement: "flame-spread classification", value: "comply with ASTM E 1264 for Class B materials (Class A or B)", measurable: true}
+  - {clause: "2.1.B.2", requirement: "smoke-developed index", value: "450 or less (ASTM E84)", measurable: true}
+  - {clause: "2.2.A.1", requirement: "single source for acoustical panels", value: "each type from one manufacturer", measurable: false}
+  - {clause: "2.2.B.1", requirement: "NRC mounting method", value: "Type E-400 plenum mounting per ASTM E 795", measurable: false}
+  - {clause: "2.3.A", requirement: "ACT-1 manufacturer", value: "USG Mars basis of design or comparable product by BPB USA, Armstrong or CertainTeed", measurable: true}
+  - {clause: "2.3.B.1", requirement: "ACT-1 ASTM E 1264 type and form", value: "Type IV, mineral base with membrane-faced overlay; Form 1 and 2", measurable: true}
+  - {clause: "2.3.B.2", requirement: "ACT-1 ASTM E 1264 pattern", value: "Pattern E, G", measurable: true}
+  - {clause: "2.3.C", requirement: "ACT-1 color", value: "White", measurable: true}
+  - {clause: "2.3.D", requirement: "ACT-1 light reflectance", value: "LR not less than 0.90", measurable: true}
+  - {clause: "2.3.E", requirement: "ACT-1 noise reduction coefficient", value: "NRC not less than 0.70", measurable: true}
+  - {clause: "2.3.F", requirement: "ACT-1 ceiling attenuation class", value: "CAC not less than 35", measurable: true}
+  - {clause: "2.3.G", requirement: "ACT-1 edge detail", value: "tegular reveal sized to fit suspension flange", measurable: true}
+  - {clause: "2.3.H", requirement: "ACT-1 thickness", value: "3/4 inch", measurable: true}
+  - {clause: "2.3.I", requirement: "ACT-1 modular size", value: "as indicated on Drawings", measurable: false}
+  - {clause: "2.4.A", requirement: "ACT-2 (kitchen and toilet rooms) manufacturer", value: "USG Clean Room Class 100 or comparable product by BPB USA, Armstrong or CertainTeed", measurable: true}
+  - {clause: "2.4.B.1", requirement: "ACT-2 ASTM E 1264 type", value: "Type X", measurable: true}
+  - {clause: "2.4.B.2", requirement: "ACT-2 ASTM E 1264 pattern", value: "Pattern G", measurable: true}
+  - {clause: "2.4.C", requirement: "ACT-2 surface", value: "washable, USDA approved", measurable: true}
+  - {clause: "2.4.D", requirement: "ACT-2 light reflectance", value: "LR not less than 0.70", measurable: true}
+  - {clause: "2.4.E", requirement: "ACT-2 ceiling attenuation class", value: "CAC not less than 35", measurable: true}
+  - {clause: "2.4.F", requirement: "ACT-2 edge detail", value: "square", measurable: true}
+  - {clause: "2.4.G", requirement: "ACT-2 thickness", value: "5/8 inch", measurable: true}
+  - {clause: "2.4.H", requirement: "ACT-2 color", value: "White", measurable: true}
+  - {clause: "2.4.I", requirement: "ACT-2 modular size", value: "as indicated on Drawings", measurable: false}
+  - {clause: "2.5.A", requirement: "ACT-3 (exterior) manufacturer", value: "USG Sheetrock brand lay-in panel or comparable product by BPB USA, Armstrong or CertainTeed", measurable: true}
+  - {clause: "2.5.B.1", requirement: "ACT-3 ASTM E 1264 type", value: "Type XX", measurable: true}
+  - {clause: "2.5.B.2", requirement: "ACT-3 ASTM E 1264 pattern", value: "Pattern G", measurable: true}
+  - {clause: "2.5.C", requirement: "ACT-3 surface", value: "washable, USDA approved", measurable: true}
+  - {clause: "2.5.D", requirement: "ACT-3 light reflectance", value: "LR not less than 0.77", measurable: true}
+  - {clause: "2.5.E", requirement: "ACT-3 ceiling attenuation class", value: "CAC not less than 40", measurable: true}
+  - {clause: "2.5.F", requirement: "ACT-3 edge detail", value: "square", measurable: true}
+  - {clause: "2.5.G", requirement: "ACT-3 thickness", value: "1/2 inch", measurable: true}
+  - {clause: "2.5.H", requirement: "ACT-3 color", value: "White", measurable: true}
+  - {clause: "2.5.I", requirement: "ACT-3 modular size", value: "2'-0\" x 4'-0\"", measurable: true}
+  - {clause: "2.5.J", requirement: "ACT-3 surface-burning characteristics", value: "Class A flame spread and smoke developed per ASTM E84", measurable: true}
+  - {clause: "2.6.A", requirement: "suspension system standard", value: "direct-hung metal systems complying with ASTM C 635/C 635M", measurable: true}
+  - {clause: "2.6.B.1", requirement: "power-actuated fasteners in concrete", value: "sustain 10 times the imposed load, tested per ASTM E 1190", measurable: true}
+  - {clause: "2.6.C.2", requirement: "wire hanger size", value: "not less than 0.106-inch diameter", measurable: true}
+  - {clause: "2.7.A", requirement: "kitchen suspension system manufacturer", value: "BPB USA, Armstrong, CertainTeed or USG", measurable: true}
+  - {clause: "2.7.B.1", requirement: "kitchen suspension structural classification", value: "intermediate-duty", measurable: true}
+  - {clause: "2.7.B.2", requirement: "kitchen suspension face design", value: "flat, flush with 15/16-inch caps", measurable: true}
+  - {clause: "2.7.B.4", requirement: "kitchen suspension cap finish", value: "painted white", measurable: true}
+  - {clause: "2.9.A", requirement: "exterior suspension system manufacturer", value: "BPB USA, Armstrong, CertainTeed or USG", measurable: true}
+  - {clause: "2.9.B", requirement: "exterior suspension system material", value: "G90 hot-dipped galvanized steel grid with aluminum cap, 15/16-inch caps", measurable: true}
+  - {clause: "2.9.B.1", requirement: "exterior suspension structural classification", value: "heavy-duty", measurable: true}

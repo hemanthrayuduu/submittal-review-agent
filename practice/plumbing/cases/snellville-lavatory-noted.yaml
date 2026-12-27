@@ -1,0 +1,17 @@
+id: snellville-lavatory-noted
+project: snellville-briscoe-park
+section: "22 40 00"
+product: "American Standard Lucerne 0355.012 wall-hung lavatory"
+submittal: {url: "https://res.cloudinary.com/dzhpkjoqj/AmericanStandard_DXV_Grohe/168291_spec_0355-56_Lucerne_wallhung-sinks_7-22_original.pdf", sha256: "637e22be138ac4ca59fd1dd512fb5eecc382ed029e475a37561924470581ab7a", pages: 3}
+expected_outcome: approved_as_noted
+why: "A different listed manufacturer than the scheduled Kohler Greenwich K-2032. The Lucerne is vitreous china, wall hung, on 4 in faucet centers, with back and side splash shields, wall hanger or concealed arm support, barrier free and ASME A112.19.2 listed, so it meets the product requirements. Record the substitution of the scheduled model; its nominal 21-1/4 x 18-1/4 in size is slightly larger than the scheduled fixture."
+expected_findings:
+  - clause: "2.7.A.1"
+    status: MET_WITH_NOTE
+    requirement: "wall hung lavatory manufacturer"
+    spec_page: 768
+    spec_quote: "Subject to compliance with requirements, provide products by one of the following"
+    submittal_page: 1
+    submittal_quote: "© 2023 AS America Inc."
+    keywords: ["american standard", "lucerne", "kohler", "greenwich", "substitution"]
+    note: "American Standard is a listed manufacturer but the scheduled fixture is Kohler Greenwich K-2032. Accept as a substitution and note the model change and the slightly larger nominal size."

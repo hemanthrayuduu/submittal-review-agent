@@ -1,9 +1,12 @@
 """Settings, read from the environment or a local .env file. Names start with SUBMITTAL_."""
 
+import sys
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_CACHES = Path.home() / ("Library/Caches" if sys.platform == "darwin" else ".cache")
 
 
 class Settings(BaseSettings):
@@ -19,7 +22,7 @@ class Settings(BaseSettings):
     max_cost_per_review: float = 3.00  # dollars, at list price
 
     data_dir: Path = Path(".data")
-    cache_dir: Path = Path.home() / "Library/Caches/submittal-review-agent"
+    cache_dir: Path = _CACHES / "submittal-review-agent"
     database_url: str = ""  # empty means an embedded Postgres in data_dir, for local work
     max_upload_mb: float = 80
     max_upload_pages: int = 2500

@@ -1,0 +1,17 @@
+project: hartley-hs
+section: "26 51 00"
+title: "Interior LED Lighting"
+start_page: 262
+end_page: 265
+requirements:
+  - {clause: "1.4.A", requirement: "listing and code compliance of components", value: "Comply with 2023 NEC; listed and labeled by UL where available", measurable: true}
+  - {clause: "1.4.B.1", requirement: "special listing for damp or wet locations and recessed in combustible construction", value: "Specifically listed and labeled for such use", measurable: true}
+  - {clause: "2.1.A", requirement: "product basis", value: "Provide the products specified in the Light Fixture Schedule on the drawings", measurable: false}
+  - {clause: "2.2.D.1", requirement: "white reflecting surface reflectance", value: "85 percent minimum", measurable: false}
+  - {clause: "2.2.E.2", requirement: "lens thickness", value: "0.125 inch minimum", measurable: false}
+  - {clause: "2.2.G.1", requirement: "driver dimming", value: "Dimmable by industry standard 0-10V signal where indicated on schedule", measurable: true}
+  - {clause: "2.2.G.2", requirement: "LED life", value: "L70/50,000 hours minimum", measurable: true}
+  - {clause: "2.2.G.3", requirement: "lumen rating basis", value: "Delivered lumens with lenses and reflectors installed", measurable: true}
+  - {clause: "2.2.H.4", requirement: "exit sign LED life (exit signs only)", value: "70,000 hours minimum rated life", measurable: false}
+  - {clause: "2.2.I", requirement: "UL 263 label for fixtures in fire rated ceilings (locations on architectural drawings)", value: "UL label for fire rated ceilings", measurable: false}
+  - {clause: "2.3.A", requirement: "LED color temperature and color rendering index", value: "4000 K and 82 CRI", measurable: true}

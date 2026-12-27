@@ -39,7 +39,7 @@ class ClaudeCliProvider:
         content.append({"type": "text", "text": request.prompt})
         line = json.dumps({"type": "user", "message": {"role": "user", "content": content}}) + "\n"
         began = time.monotonic()
-        result = await self._run(command, line.encode())
+        result = await run_claude(command, line.encode(), self._folder, self._timeout)
         value = result.get("structured_output")
         if result.get("is_error") or value is None:
             kind = "schema" if "structured_output" in str(result.get("subtype")) else "provider"
@@ -57,22 +57,24 @@ class ClaudeCliProvider:
         )  # fmt: skip
         return Reply(parsed, model, usage, time.monotonic() - began, price(model, usage))
 
-    async def _run(self, command: list[str], stdin: bytes) -> dict:
-        keep = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") or k == "CLAUDE_CONFIG_DIR"}
-        process = await asyncio.create_subprocess_exec(
-            *command, cwd=self._folder, env=keep, limit=2**26,
-            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-            start_new_session=True,  # its own group, so a stop reaches its children too
-        )  # fmt: skip
-        try:
-            out, err = await asyncio.wait_for(process.communicate(stdin), self._timeout)
-        except TimeoutError as error:
-            raise ModelError("timeout", "no answer in time") from error
-        finally:
-            if process.returncode is None:
-                os.killpg(process.pid, signal.SIGKILL)
-                await process.wait()
-        for line in reversed(out.decode(errors="replace").splitlines()):
-            if line.startswith("{") and (record := json.loads(line)).get("type") == "result":
-                return record
-        raise ModelError("provider", err.decode(errors="replace")[:300] or f"exit code {process.returncode}")
+
+async def run_claude(command: list[str], stdin: bytes, folder: str, timeout: float) -> dict:
+    """Run Claude Code once without this computer's settings, and return its final result record."""
+    keep = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") or k == "CLAUDE_CONFIG_DIR"}
+    process = await asyncio.create_subprocess_exec(
+        *command, cwd=folder, env=keep, limit=2**26,
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        start_new_session=True,  # its own group, so a stop reaches its children too
+    )  # fmt: skip
+    try:
+        out, err = await asyncio.wait_for(process.communicate(stdin), timeout)
+    except TimeoutError as error:
+        raise ModelError("timeout", "no answer in time") from error
+    finally:
+        if process.returncode is None:
+            os.killpg(process.pid, signal.SIGKILL)
+            await process.wait()
+    for line in reversed(out.decode(errors="replace").splitlines()):
+        if line.startswith("{") and (record := json.loads(line)).get("type") == "result":
+            return record
+    raise ModelError("provider", err.decode(errors="replace")[:300] or f"exit code {process.returncode}")

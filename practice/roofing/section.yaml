@@ -1,0 +1,38 @@
+project: stcharles-courts
+section: "07 54 23"
+title: "Thermoplastic Polyolefin (TPO) Roofing"
+start_page: 1
+end_page: 7
+requirements:
+  - clause: "1.8.A.1"
+    requirement: "manufacturer special warranty period"
+    value: "20 years from Substantial Completion, no dollar limit"
+    measurable: false
+  - clause: "1.8.A.2"
+    requirement: "manufacturer warranty wind rider"
+    value: "72-mph wind rider"
+    measurable: false
+  - clause: "2.1.A"
+    requirement: "acceptable manufacturers"
+    value: "Johns Manville, Elevate, Versico, Tremco or Carlisle"
+    measurable: true
+  - clause: "2.1.B"
+    requirement: "substitutions"
+    value: "Substitution requests considered, with product technical information sheets and a request letter"
+    measurable: false
+  - clause: "2.1.C"
+    requirement: "source limitations"
+    value: "Components from membrane manufacturer or one it approves, covered by a whole system warranty"
+    measurable: false
+  - clause: "2.2.A"
+    requirement: "TPO sheet standard and construction"
+    value: "ASTM D 6878, internally fabric- or scrim-reinforced, uniform, flexible TPO sheet"
+    measurable: true
+  - clause: "2.2.A.1"
+    requirement: "membrane thickness"
+    value: "60 mils nominal"
+    measurable: true
+  - clause: "2.2.A.2"
+    requirement: "exposed face color"
+    value: "Gray"
+    measurable: true

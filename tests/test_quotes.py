@@ -53,3 +53,9 @@ def test_very_short_quotes_prove_nothing(make_pdf):
     doc = open_doc(make_pdf, "a b c yes")
     assert find_quote(doc, 1, "yes") == []
     assert find_quote(doc, 1, "") == []
+
+
+def test_numbers_in_neighboring_table_cells(make_pdf):
+    doc = open_doc(make_pdf, "704  12  24 x 24  0.55  33  0.80")
+    assert find_quote(doc, 1, "24 x 24 0.55")
+    assert find_quote(doc, 1, "33 0.80")

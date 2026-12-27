@@ -1,0 +1,17 @@
+id: hartley-rab-rejected
+project: hartley-hs
+section: "26 51 00"
+product: "RAB T34-2X4-30/D10 LED troffer (5000K)"
+submittal: {url: "https://michaelsforms.eastus2.cloudapp.azure.com/prod_image/T34-2X4-30-D10.pdf", sha256: "ba8a1b00daf560602ba7e4dbe412eecda7b15438cab48774b3cb85ad85e72a81", pages: 2}
+expected_outcome: rejected
+why: "The sheet shows 5000K and 81 CRI, but the section requires 4000 K and 82 CRI."
+expected_findings:
+  - clause: "2.3.A"
+    status: NOT_MET
+    requirement: "LED color temperature and CRI"
+    spec_page: 264
+    spec_quote: "4000 K and 82 CRI"
+    submittal_page: 1
+    submittal_quote: "5000K (Cool)"
+    keywords: ["5000k", "4000", "cct", "81", "82", "cri"]
+    note: "5000K is not the required 4000K and 81 CRI is below 82."

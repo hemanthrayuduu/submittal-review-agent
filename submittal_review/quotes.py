@@ -39,7 +39,7 @@ def find_quote(doc: Document, page: int, quote: str) -> list[Box]:
     start = 0
     for piece in pieces:
         key = _key(piece)
-        at = _whole_match(joined, key, start)
+        at = _whole_match(joined, owner, key, start)
         if at < 0:
             return []
         found += sorted(set(owner[at : at + len(key)]))
@@ -47,13 +47,14 @@ def find_quote(doc: Document, page: int, quote: str) -> list[Box]:
     return _boxes(doc, page, [words[i] for i in found])
 
 
-def _whole_match(text: str, key: str, start: int) -> int:
-    """Like str.find, but 500 is not found inside 1500, nor 0.7 inside 0.75."""
+def _whole_match(text: str, owner: list[int], key: str, start: int) -> int:
+    """Like str.find, but 500 is not found inside 1500, nor 0.7 inside 0.75. Neighboring words may touch."""
     at = text.find(key, start)
     while at >= 0:
-        before, after = text[at - 1 : at], text[at + len(key) : at + len(key) + 1]
-        cuts_number = (key[0].isdigit() and before[:1].isdigit()) or (key[-1].isdigit() and after[:1].isdigit())
-        if not cuts_number:
+        end = at + len(key)
+        cut_before = at > 0 and owner[at - 1] == owner[at] and text[at - 1].isdigit() and key[0].isdigit()
+        cut_after = end < len(text) and owner[end] == owner[end - 1] and text[end].isdigit() and key[-1].isdigit()
+        if not (cut_before or cut_after):
             return at
         at = text.find(key, at + 1)
     return -1

@@ -8,7 +8,7 @@ import pytest
 from submittal_review.letter import draft_letter
 from submittal_review.models import Finding, Verdict, after_review
 
-EXAMPLES = Path(__file__).parent / "fixtures" / "letters.json"
+EXAMPLES = Path(__file__).parents[1] / "web" / "src" / "demo" / "letters.json"
 
 
 def write(example: dict) -> str:

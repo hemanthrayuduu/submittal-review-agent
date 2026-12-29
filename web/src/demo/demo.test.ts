@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import examples from "../../../tests/fixtures/letters.json";
+import examples from "./letters.json";
 import type { Finding, Project, Review, Verdict } from "../api";
 import { draftLetter } from "./letter";
 import { demoServer, type DemoData } from "./server";

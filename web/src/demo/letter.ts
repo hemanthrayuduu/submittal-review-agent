@@ -2,7 +2,7 @@ import type { Finding, Outcome, Status, Verdict } from "../api";
 import { OUTCOME_LABEL } from "../logic/decision";
 
 // The demo has no server, so it writes the letter here. submittal_review/letter.py is the original, and
-// tests/fixtures/letters.json holds both to the same text.
+// letters.json holds both to the same text.
 
 const OPENING: Record<Outcome, string> = {
   approved: "We reviewed this submittal against the project specification and take no exception to it.",

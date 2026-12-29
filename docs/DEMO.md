@@ -20,5 +20,5 @@ netlify deploy --dir web/dist-demo --prod  # the real address
 ```
 
 Two things differ from the app. The letter is written in the browser by `web/src/demo/letter.ts`, and
-`tests/fixtures/letters.json` holds it to the same text as `letter.py`. Search looks for the words themselves, not for
+`web/src/demo/letters.json` holds it to the same text as `letter.py`. Search looks for the words themselves, not for
 their meaning.

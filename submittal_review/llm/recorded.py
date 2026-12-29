@@ -46,8 +46,9 @@ class Recorder:
         value = request.schema.model_validate(record["value"])
         return Reply(value, record["model"], Usage(**record["usage"]), record["seconds"], record["cost"])
 
-    def save(self) -> None:
-        """Write the answers this run used, sorted, and drop the stale ones."""
+    def save(self, *, drop_stale: bool = True) -> None:
+        """Write the answers, sorted. The stale ones are those this run did not use."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        lines = [json.dumps(self._answers[k], ensure_ascii=False) for k in sorted(self._used)]
+        kept = self._used if drop_stale else self._answers
+        lines = [json.dumps(self._answers[k], ensure_ascii=False) for k in sorted(kept)]
         self.path.write_text("\n".join(lines) + "\n")

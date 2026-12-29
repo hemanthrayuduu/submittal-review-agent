@@ -1,0 +1,47 @@
+# Six made-up submittals for a large commercial building. The PDFs come from scripts/make_distribution_set.py.
+# The outcomes and findings below were written before the tool was run on them.
+requirements:
+  "23 74 16": ["1.03.A", "2.01.A", "2.02.A", "2.02.B", "2.02.C", "2.02.D", "2.02.E", "2.02.F", "2.02.G", "2.02.H", "2.02.I"]
+  "26 24 13": ["1.03.A", "2.01.A", "2.02.A", "2.02.B", "2.02.C", "2.02.D", "2.02.E", "2.02.F"]
+  "26 31 00": ["1.03.A", "1.03.B", "2.01.A", "2.02.A", "2.02.B", "2.02.C", "2.02.D", "2.02.E", "2.02.F", "2.02.G"]
+  "48 19 16": ["1.03.A", "2.01.A", "2.02.A", "2.02.B", "2.02.C", "2.02.D", "2.02.E", "2.02.F", "2.02.G", "2.02.H"]
+cases:
+  - id: solar-approved
+    section: "26 31 00"
+    product: "Solmere Energy SM-580"
+    outcome: approved
+  - id: rooftop-approved
+    section: "23 74 16"
+    product: "Halden Climate HR-50"
+    outcome: approved
+    drawings: true
+  - id: inverter-noted
+    section: "48 19 16"
+    product: "Corvane Controls CV-110T"
+    outcome: approved_as_noted
+    findings:
+      - {clause: "2.01.B", status: MET_WITH_NOTE, requirement: "comparable product by a listed maker"}
+  - id: rooftop-resubmit
+    section: "23 74 16"
+    product: "Morrowick Air RoofLine 50"
+    outcome: revise_and_resubmit
+    findings:
+      - {clause: "2.02.A", status: CANNOT_VERIFY, requirement: "cooling capacity"}
+      - {clause: "2.02.B", status: CANNOT_VERIFY, requirement: "efficiency"}
+      - {clause: "2.02.C", status: CANNOT_VERIFY, requirement: "supply airflow"}
+      - {clause: "2.02.E", status: CANNOT_VERIFY, requirement: "gas heating output"}
+  - id: switchboard-rejected
+    section: "26 24 13"
+    product: "Dunmarrow Switchgear DS-4"
+    outcome: rejected
+    findings:
+      - {clause: "2.02.B", status: NOT_MET, requirement: "short circuit rating, 65 kA against 100"}
+  - id: solar-rejected
+    section: "26 31 00"
+    product: "Larkmere Solar HomeRay 410"
+    outcome: rejected
+    findings:
+      - {clause: "1.03.B", status: NOT_MET, requirement: "power warranty, 83 percent against 85"}
+      - {clause: "2.02.A", status: NOT_MET, requirement: "rated power, 410 W against 570"}
+      - {clause: "2.02.B", status: NOT_MET, requirement: "efficiency, 21.0 percent against 22.0"}
+      - {clause: "2.02.E", status: NOT_MET, requirement: "temperature loss, 0.35 percent against 0.32"}

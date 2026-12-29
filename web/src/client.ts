@@ -3,6 +3,9 @@ import type {
   EvalRun, Highlight, Hit, Project, Review, Section, Verdict, Doc,
 } from "./api";
 
+/** The build for the demo site. It has no server and answers from a recording. See docs/DEMO.md. */
+export const DEMO = import.meta.env.MODE === "demo";
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -23,6 +26,7 @@ export function detailOf(body: unknown, status: number): string {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (DEMO) return (await import("./demo/request")).demoRequest(path, init) as Promise<T>;
   let res: Response;
   try {
     res = await fetch(`/api${path}`, init);
@@ -62,6 +66,6 @@ export const saveLetter = (id: string, markdown: string) =>
   request<{ markdown: string }>(`/reviews/${encodeURIComponent(id)}/letter`, json("PUT", { markdown }));
 export const getEvals = () => request<EvalRun[]>("/evals");
 
-export const fileUrl = (id: string, doc: Doc) => `/api/reviews/${encodeURIComponent(id)}/files/${doc}.pdf`;
+export const fileUrl = (id: string, doc: Doc) => DEMO ? `/demo/${doc === "submittal" ? encodeURIComponent(id) : doc}.pdf` : `/api/reviews/${encodeURIComponent(id)}/files/${doc}.pdf`;
 export const letterPdfUrl = (id: string) => `/api/reviews/${encodeURIComponent(id)}/letter.pdf`;
 export const eventsUrl = (id: string, after: number) => `/api/reviews/${encodeURIComponent(id)}/events?after=${after}`;

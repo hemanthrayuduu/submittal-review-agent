@@ -91,3 +91,8 @@ table.evals .set-row th { background: var(--sunk); color: var(--ink); font-size:
 .missed { margin: 0; padding-left: 1.2em; }
 .missed li { margin-bottom: 4px; }
 .page.narrow h1 { margin-bottom: 12px; }
+.letter-preview p { white-space: pre-line; }
+@media print {
+  .topbar, .crumbs, .page-head, .notice, .letter-grid > :first-child, .letter-grid > section > h2 { display: none; }
+  .letter-grid { display: block; } .letter-grid .panel { border: 0; padding: 0; } body { background: none; }
+}

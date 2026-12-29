@@ -1,4 +1,4 @@
-import { getProject } from "../client";
+import { DEMO, getProject } from "../client";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useAsync } from "../components/useAsync";
 import { ReviewRow, isOpen } from "../components/ReviewRow";
@@ -20,7 +20,7 @@ export function ProjectScreen({ id }: { id: string }) {
           <h1>{p.name}</h1>
           <div className="muted small">Added {formatDay(p.created_at)}. Spec: {plural(p.spec.pages, "page")}, {p.spec.name}{p.drawings ? `. Drawings: ${plural(p.drawings.pages, "page")}` : ""}</div>
         </div>
-        <a className="btn primary" href={href("projects", p.id, "new-review")}>New review</a>
+        {!DEMO && <a className="btn primary" href={href("projects", p.id, "new-review")}>New review</a>}
       </div>
       {p.reviews.length === 0 && (
         <Empty title="No reviews yet">

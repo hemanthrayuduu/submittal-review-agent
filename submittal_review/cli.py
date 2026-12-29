@@ -93,6 +93,18 @@ def gate(
     raise typer.Exit(1 if found else 0)
 
 
+@app.command()
+def demo(out: Path = Path("web/dist-demo/demo")) -> None:
+    """Save the recorded reviews as files for the demo site. Asks no model. docs/DEMO.md has the other steps."""
+    import tempfile
+
+    from submittal_review.demo import build
+
+    with tempfile.TemporaryDirectory() as folder:
+        build(out, settings().model_copy(update={"data_dir": Path(folder), "database_url": ""}))
+    typer.echo(f"Wrote {out}")
+
+
 def _evaluate(name, cases, setup, repeat, parallel, tag, only, local) -> None:
     from submittal_review.evals.run import run_set, table
 

@@ -98,6 +98,9 @@ textarea { resize: vertical; }
 .topbar nav a[aria-current="page"] { color: var(--ink); background: var(--sunk); }
 .topbar .spacer { flex: 1; }
 .topbar .promise { font-size: 0.82rem; color: var(--muted); }
+.demo-bar { display: flex; gap: 14px; align-items: baseline; }
+.demo-bar .link { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+@media (max-width: 900px) { .demo-bar > span { display: none; } }
 .page { max-width: 1000px; margin: 0 auto; padding: 28px 24px 64px; }
 .page.wide { max-width: 1280px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }

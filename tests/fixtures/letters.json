@@ -1,0 +1,347 @@
+[
+ {
+  "name": "as drafted",
+  "about": {
+   "project": "Riverbend *Branch* Library",
+   "section": "09 65 19 RESILIENT TILE FLOORING",
+   "product": "Calder & Rowe  Slate Line 30",
+   "date": "December 29, 2026"
+  },
+  "findings": [
+   {
+    "requirement_id": "a",
+    "clause": "2.02.C",
+    "name": "Wear layer",
+    "kind": "performance",
+    "status": "NOT_MET",
+    "critical": false,
+    "reason": "The sheet says 12 mil.\nThe spec asks for 20 mil.",
+    "citations": [
+     {
+      "doc": "spec",
+      "page": 4,
+      "quote": "q"
+     },
+     {
+      "doc": "submittal",
+      "page": 1,
+      "quote": "q"
+     },
+     {
+      "doc": "submittal",
+      "page": 1,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "b",
+    "clause": "2.02.E",
+    "name": "Static load",
+    "kind": "performance",
+    "status": "CANNOT_VERIFY",
+    "critical": true,
+    "reason": "The sheet gives no value.",
+    "citations": [
+     {
+      "doc": "spec",
+      "page": 4,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "read twice",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "c",
+    "clause": "2.02.F",
+    "name": "Color",
+    "kind": "performance",
+    "status": "CANNOT_VERIFY",
+    "critical": false,
+    "reason": "A small gap.",
+    "citations": [],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "d",
+    "clause": "2.01.B",
+    "name": "Maker",
+    "kind": "performance",
+    "status": "MET_WITH_NOTE",
+    "critical": false,
+    "reason": "Another maker, [*comparable*] `item` #2_x.",
+    "citations": [
+     {
+      "doc": "drawings",
+      "page": 2,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "e",
+    "clause": "2.02.A",
+    "name": "Size",
+    "kind": "performance",
+    "status": "MET",
+    "critical": false,
+    "reason": "18 in. x 18 in.",
+    "citations": [
+     {
+      "doc": "submittal",
+      "page": 1,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   }
+  ],
+  "verdict": {
+   "outcome": "rejected",
+   "reviewer": "A. Reviewer",
+   "actions": []
+  },
+  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Rejected\n\nWe reviewed this submittal against the project specification. It is rejected because it does not meet the requirements below.\n\n## Requirements not met\n\n- **2.02.C, Wear layer.** The sheet says 12 mil. The spec asks for 20 mil. (spec page 4; submittal page 1)\n\n## Information needed\n\n- **2.02.E, Static load.** The sheet gives no value. (spec page 4)\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nReviewed by A. Reviewer\n"
+ },
+ {
+  "name": "edited and dismissed",
+  "about": {
+   "project": "Riverbend *Branch* Library",
+   "section": "09 65 19 RESILIENT TILE FLOORING",
+   "product": "Calder & Rowe  Slate Line 30",
+   "date": "December 29, 2026"
+  },
+  "findings": [
+   {
+    "requirement_id": "a",
+    "clause": "2.02.C",
+    "name": "Wear layer",
+    "kind": "performance",
+    "status": "NOT_MET",
+    "critical": false,
+    "reason": "The sheet says 12 mil.\nThe spec asks for 20 mil.",
+    "citations": [
+     {
+      "doc": "spec",
+      "page": 4,
+      "quote": "q"
+     },
+     {
+      "doc": "submittal",
+      "page": 1,
+      "quote": "q"
+     },
+     {
+      "doc": "submittal",
+      "page": 1,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "b",
+    "clause": "2.02.E",
+    "name": "Static load",
+    "kind": "performance",
+    "status": "CANNOT_VERIFY",
+    "critical": true,
+    "reason": "The sheet gives no value.",
+    "citations": [
+     {
+      "doc": "spec",
+      "page": 4,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "read twice",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "c",
+    "clause": "2.02.F",
+    "name": "Color",
+    "kind": "performance",
+    "status": "CANNOT_VERIFY",
+    "critical": false,
+    "reason": "A small gap.",
+    "citations": [],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "d",
+    "clause": "2.01.B",
+    "name": "Maker",
+    "kind": "performance",
+    "status": "MET_WITH_NOTE",
+    "critical": false,
+    "reason": "Another maker, [*comparable*] `item` #2_x.",
+    "citations": [
+     {
+      "doc": "drawings",
+      "page": 2,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "e",
+    "clause": "2.02.A",
+    "name": "Size",
+    "kind": "performance",
+    "status": "MET",
+    "critical": false,
+    "reason": "18 in. x 18 in.",
+    "citations": [
+     {
+      "doc": "submittal",
+      "page": 1,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   }
+  ],
+  "verdict": {
+   "outcome": "revise_and_resubmit",
+   "reviewer": "  A.  Reviewer ",
+   "actions": [
+    {
+     "requirement_id": "a",
+     "action": "dismiss",
+     "reason": "Owner accepted 12 mil"
+    },
+    {
+     "requirement_id": "b",
+     "action": "agree"
+    },
+    {
+     "requirement_id": "c",
+     "action": "edit",
+     "status": "CANNOT_VERIFY",
+     "reason": "Send the color chart"
+    },
+    {
+     "requirement_id": "e",
+     "action": "edit",
+     "status": "NOT_MET",
+     "reason": "Wrong size for this room"
+    }
+   ]
+  },
+  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Revise and resubmit\n\nWe reviewed this submittal against the project specification. Please revise it and send it again with the items below.\n\n## Requirements not met\n\n- **2.02.A, Size.** Wrong size for this room (submittal page 1)\n\n## Information needed\n\n- **2.02.E, Static load.** The sheet gives no value. (spec page 4)\n- **2.02.F, Color.** Send the color chart\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nReviewed by A. Reviewer\n"
+ },
+ {
+  "name": "nothing to say",
+  "about": {
+   "project": "Riverbend *Branch* Library",
+   "section": "09 65 19 RESILIENT TILE FLOORING",
+   "product": "Calder & Rowe  Slate Line 30",
+   "date": "December 29, 2026"
+  },
+  "findings": [
+   {
+    "requirement_id": "e",
+    "clause": "2.02.A",
+    "name": "Size",
+    "kind": "performance",
+    "status": "MET",
+    "critical": false,
+    "reason": "18 in. x 18 in.",
+    "citations": [
+     {
+      "doc": "submittal",
+      "page": 1,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   }
+  ],
+  "verdict": {
+   "outcome": "approved",
+   "reviewer": "B",
+   "actions": []
+  },
+  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Approved\n\nWe reviewed this submittal against the project specification and take no exception to it.\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nReviewed by B\n"
+ },
+ {
+  "name": "noted",
+  "about": {
+   "project": "Riverbend *Branch* Library",
+   "section": "09 65 19 RESILIENT TILE FLOORING",
+   "product": "Calder & Rowe  Slate Line 30",
+   "date": "December 29, 2026"
+  },
+  "findings": [
+   {
+    "requirement_id": "d",
+    "clause": "2.01.B",
+    "name": "Maker",
+    "kind": "performance",
+    "status": "MET_WITH_NOTE",
+    "critical": false,
+    "reason": "Another maker, [*comparable*] `item` #2_x.",
+    "citations": [
+     {
+      "doc": "drawings",
+      "page": 2,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   },
+   {
+    "requirement_id": "e",
+    "clause": "2.02.A",
+    "name": "Size",
+    "kind": "performance",
+    "status": "MET",
+    "critical": false,
+    "reason": "18 in. x 18 in.",
+    "citations": [
+     {
+      "doc": "submittal",
+      "page": 1,
+      "quote": "q"
+     }
+    ],
+    "attempts": 1,
+    "flagged": "",
+    "by_numbers": false
+   }
+  ],
+  "verdict": {
+   "outcome": "approved_as_noted",
+   "reviewer": "B",
+   "actions": []
+  },
+  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Approved as noted\n\nWe reviewed this submittal against the project specification. It is approved with the notes below.\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nReviewed by B\n"
+ }
+]

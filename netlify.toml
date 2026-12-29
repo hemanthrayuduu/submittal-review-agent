@@ -1,0 +1,10 @@
+# The recorded demo only: static files, no functions, no keys. It is built on a laptop and uploaded. See docs/DEMO.md.
+[build]
+  publish = "web/dist-demo"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"

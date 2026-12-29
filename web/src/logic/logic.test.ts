@@ -4,7 +4,7 @@ import { compareClauses, groupFindings, walkOrder, firstGroup } from "./findings
 import { actionProblem, approvalProblem, buildVerdict } from "./decision";
 import { emptyRun, foldEvent, foldEvents, checkedCount, wasSkipped } from "./events";
 import { safeHref } from "./safe";
-import { parseInline } from "./markdown";
+import { parseInline, parseMarkdown } from "./markdown";
 import { missedText, spreadOf } from "./evals";
 import type { EvalRun, Scorecard } from "../api";
 
@@ -138,6 +138,19 @@ describe("untrusted text", () => {
   it("drops unsafe markdown links but keeps their words", () => {
     expect(parseInline("[click](javascript:void)")).toEqual([{ t: "text", v: "click" }]);
     expect(parseInline("[ok](https://x.org)")[0]).toMatchObject({ t: "link", href: "https://x.org/" });
+  });
+});
+
+describe("the letter preview", () => {
+  it("keeps the line breaks that the PDF keeps", () => {
+    expect(parseMarkdown("**A:** 1  \n**B:** 2\nand more")).toEqual([{ t: "p", c: [
+      { t: "strong", c: [{ t: "text", v: "A:" }] }, { t: "text", v: " 1\n" },
+      { t: "strong", c: [{ t: "text", v: "B:" }] }, { t: "text", v: " 2 and more" },
+    ] }]);
+  });
+  it("shows a sign that was set aside as plain text", () => {
+    const shown = parseInline("size \\#4 \\*not bold\\* \\[x\\]").map((n) => (n.t === "text" ? n.v : `<${n.t}>`)).join("");
+    expect(shown).toBe("size #4 *not bold* [x]");
   });
 });
 

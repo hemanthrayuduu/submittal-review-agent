@@ -5,6 +5,8 @@ by clause. This tool does the first pass. It reads the project manual, the drawi
 product requirement **met**, **not met** or **can't verify**, shows the page behind each mark, and drafts one of four
 outcomes. A person decides. It never sends anything.
 
+**[Try the recorded demo](https://submittal-review-agent.netlify.app)**: eight finished reviews of a made-up library. No sign-up, no key.
+
 ![The review screen](docs/images/review.png)
 
 > A portfolio project, not a product. It has not been checked by a licensed professional, it has no login, and its

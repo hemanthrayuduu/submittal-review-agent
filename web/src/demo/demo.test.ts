@@ -3,6 +3,7 @@ import examples from "./letters.json";
 import type { Finding, Project, Review, Verdict } from "../api";
 import { draftLetter } from "./letter";
 import { demoServer, type DemoData } from "./server";
+import { found, pickExample } from "./start";
 
 describe("the letter in the demo", () => {
   for (const e of examples) {
@@ -58,5 +59,24 @@ describe("the demo without a server", () => {
     expect(() => ask("/projects", { method: "POST" })).toThrow("recorded demo");
     expect(() => ask("/reviews/nope")).toThrow("not found");
     expect(() => ask("/reviews/constructor")).toThrow("not found");
+  });
+});
+
+describe("the start page", () => {
+  const f = (o: Partial<Finding>): Finding => ({ ...(examples[0]!.findings[0] as unknown as Finding), requirement: "x", ...o });
+  const both = [{ doc: "spec", page: 1, quote: "a" }, { doc: "submittal", page: 1, quote: "b" }] as Finding["citations"];
+  const r = (...findings: Finding[]) => ({ findings }) as unknown as Review;
+  it("opens with a failure that both documents show", () => {
+    const wanted = f({ requirement_id: "z", status: "NOT_MET", by_numbers: true, citations: both });
+    const picked = pickExample([r(f({ status: "NOT_MET", citations: both.slice(0, 1) }), f({ status: "MET", citations: both })), r(f({ status: "NOT_MET", citations: both }), wanted)]);
+    expect(picked?.finding.requirement_id).toBe("z");
+    expect(pickExample([r(f({ status: "MET" }))])).toBeNull();
+  });
+  it("says what was found in one line", () => {
+    const [bad, open, note, good] = (["NOT_MET", "CANNOT_VERIFY", "MET_WITH_NOTE", "MET"] as const).map((status) => f({ status }));
+    expect(found(r(bad!, open!, good!))).toBe("Fails 1 of 3 requirements");
+    expect(found(r(open!, note!))).toBe("Leaves 1 of 2 requirements unanswered");
+    expect(found(r(note!, good!))).toBe("Meets all 2, with a note");
+    expect(found(r(good!))).toBe("Meets all 1 requirements");
   });
 });

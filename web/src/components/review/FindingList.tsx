@@ -41,7 +41,8 @@ export function FindingList({ groups, tab, onTab, selected, onSelect, actions }:
           </button>
         ))}
       </div>
-      <ul id="finding-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="plain cards">
+      <div id="finding-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <ul className="plain cards">
         {list.length === 0 && <li className="muted pad">Nothing here.</li>}
         {list.map((f) => {
           const a = actions[f.requirement_id];
@@ -61,6 +62,7 @@ export function FindingList({ groups, tab, onTab, selected, onSelect, actions }:
           );
         })}
       </ul>
+      </div>
     </div>
   );
 }

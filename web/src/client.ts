@@ -6,6 +6,9 @@ import type {
 /** The build for the demo site. It has no server and answers from a recording. See docs/DEMO.md. */
 export const DEMO = import.meta.env.MODE === "demo";
 
+/** What the first screen is called in links back to it. */
+export const HOME = DEMO ? "Start" : "Projects";
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {

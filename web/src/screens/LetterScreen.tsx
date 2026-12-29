@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Review } from "../api";
-import { DEMO, getLetter, letterPdfUrl, saveLetter } from "../client";
+import { DEMO, HOME, getLetter, letterPdfUrl, saveLetter } from "../client";
 import { LetterPreview } from "../components/LetterPreview";
 import { ErrorBox, Loading } from "../components/States";
 import { useAsync } from "../components/useAsync";
@@ -45,7 +45,7 @@ export function LetterScreen({ review }: { review: Review }) {
   const v = review.verdict;
   return (
     <div className="page wide">
-      <div className="crumbs"><a href={href()}>Projects</a> / <a href={href("projects", review.project.id)}>{review.project.name}</a> / <a href={href("reviews", review.id)}>Review</a></div>
+      <div className="crumbs"><a href={href()}>{HOME}</a> / <a href={href("projects", review.project.id)}>{review.project.name}</a> / <a href={href("reviews", review.id)}>Review</a></div>
       <div className="page-head">
         <div>
           <h1>Letter, draft</h1>
@@ -59,7 +59,7 @@ export function LetterScreen({ review }: { review: Review }) {
         </div>
       </div>
       <p className="notice">This is a draft. The tool never sends it. Edit it, download it and send it yourself.</p>
-      {!v && <ErrorBox title="No letter yet" message="The letter is drafted when a person approves the review. Open the review and approve it first." />}
+      {!v && <ErrorBox title="No letter yet" message="The letter is written once a person has decided. Open the review and confirm an outcome first." />}
       {v && value.state === "loading" && <Loading what="Loading the letter" />}
       {v && value.state === "error" && <ErrorBox title="Could not load the letter" message={value.message} onRetry={reload} />}
       {v && value.state === "ready" && (

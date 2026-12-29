@@ -19,6 +19,7 @@ netlify deploy --dir web/dist-demo         # a draft link
 netlify deploy --dir web/dist-demo --prod  # the real address
 ```
 
-Two things differ from the app. The letter is written in the browser by `web/src/demo/letter.ts`, and
+Three things differ from the app. The first screen explains the tool to a visitor (`web/src/demo/StartScreen.tsx`), with
+one recorded check chosen from the data and not written by hand. The letter is written in the browser by `web/src/demo/letter.ts`, and
 `web/src/demo/letters.json` holds it to the same text as `letter.py`. Search looks for the words themselves, not for
 their meaning.

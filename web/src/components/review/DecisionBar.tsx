@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import type { Outcome, Review } from "../../api";
-import { OUTCOMES, OUTCOME_LABEL } from "../../logic/decision";
+import { DEMO } from "../../client";
+import { OUTCOMES, OUTCOME_LABEL, OUTCOME_MEANS } from "../../logic/decision";
 import { formatDate } from "../../logic/format";
 import { href } from "../../router";
 
@@ -40,16 +41,16 @@ export function DecisionBar({ review, outcome, setOutcome, reviewer, setReviewer
           </select>
         </label>
         <label className="field">Your name
-          <input ref={name} type="text" value={reviewer} onChange={(e) => setReviewer(e.target.value)} autoComplete="name" placeholder="Required to approve" aria-invalid={error && !reviewer.trim() ? true : undefined} />
+          <input ref={name} type="text" value={reviewer} onChange={(e) => setReviewer(e.target.value)} autoComplete="name" placeholder={DEMO ? "Any name will do" : "Goes on the letter"} aria-invalid={error && !reviewer.trim() ? true : undefined} />
         </label>
       </div>
       <div className="decision-note small muted">
         {changed ? <span><strong>Different from the draft ({OUTCOME_LABEL[draft].toLowerCase()}).</strong> </span> : null}
-        {touched} of {total} findings looked at. Nothing is sent. Approving records your decision and drafts a letter you can edit.
+        <strong>{OUTCOME_LABEL[outcome]}:</strong> {OUTCOME_MEANS[outcome].toLowerCase()}. You have answered {touched} of {total} findings, and can confirm now or answer more first. Nothing is sent: you get a letter to edit.
       </div>
       <div className="decision-go">
         <button className="btn primary big" disabled={busy} onClick={() => { if (!reviewer.trim()) name.current?.focus(); onApprove(); }}>
-          {busy ? "Saving" : "Approve and draft letter"}
+          {busy ? "Saving" : "Confirm and draft letter"}
         </button>
       </div>
     </footer>

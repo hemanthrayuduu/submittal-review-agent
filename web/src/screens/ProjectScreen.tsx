@@ -1,4 +1,4 @@
-import { DEMO, getProject } from "../client";
+import { DEMO, HOME, getProject } from "../client";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useAsync } from "../components/useAsync";
 import { ReviewRow, isOpen } from "../components/ReviewRow";
@@ -16,7 +16,7 @@ export function ProjectScreen({ id }: { id: string }) {
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="crumbs"><a href={href()}>Projects</a></div>
+          <div className="crumbs"><a href={href()}>{HOME}</a></div>
           <h1>{p.name}</h1>
           <div className="muted small">Added {formatDay(p.created_at)}. Spec: {plural(p.spec.pages, "page")}, {p.spec.name}{p.drawings ? `. Drawings: ${plural(p.drawings.pages, "page")}` : ""}</div>
         </div>

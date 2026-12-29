@@ -8,6 +8,8 @@ __pycache__/
 runs/
 node_modules/
 web/dist/
+web/dist-demo/
+.netlify/
 *.tsbuildinfo
 .DS_Store
 # PDFs belong to their publishers. Only the synthetic gate set is committed.

@@ -7,6 +7,7 @@
     "assets": "node scripts/copy-pdfjs-assets.mjs",
     "dev": "npm run assets && vite",
     "build": "npm run assets && tsc -b && vite build",
+    "build:demo": "npm run assets && tsc -b && vite build --mode demo --outDir dist-demo",
     "test": "vitest run",
     "preview": "vite preview"
   },

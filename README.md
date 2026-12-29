@@ -135,5 +135,6 @@ beside recall, because the benchmark does not punish false alarms and a reviewer
 | `practice`, `gate`, `results` | Labels, the made-up project, scorecards |
 | `docs/superpowers` | The design and the plan |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Azure. Written, not deployed |
+| [docs/DEMO.md](docs/DEMO.md) | The recorded demo: the same screens without a server or a key |
 
 The code is public to read. See [LICENSE](LICENSE) for what that does and does not allow.

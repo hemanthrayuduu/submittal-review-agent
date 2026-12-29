@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { DEMO } from "../client";
+import { DemoBar } from "../demo/DemoBar";
 import { href } from "../router";
 
 export function Shell({ route, children }: { route: string[]; children: ReactNode }) {
@@ -12,7 +14,7 @@ export function Shell({ route, children }: { route: string[]; children: ReactNod
           <a href={href("evals")} aria-current={area === "evals" ? "page" : undefined}>Scores</a>
         </nav>
         <span className="spacer" />
-        <span className="promise">Everything here is a draft until a person approves it. Nothing is sent.</span>
+        {DEMO ? <DemoBar /> : <span className="promise">Everything here is a draft until a person approves it. Nothing is sent.</span>}
       </header>
       <main id="main">{children}</main>
     </>

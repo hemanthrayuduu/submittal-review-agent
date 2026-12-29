@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Review } from "../api";
-import { getLetter, letterPdfUrl, saveLetter } from "../client";
+import { DEMO, getLetter, letterPdfUrl, saveLetter } from "../client";
 import { LetterPreview } from "../components/LetterPreview";
 import { ErrorBox, Loading } from "../components/States";
 import { useAsync } from "../components/useAsync";
@@ -53,7 +53,9 @@ export function LetterScreen({ review }: { review: Review }) {
         </div>
         <div className="row">
           <a className="btn" href={href("reviews", review.id)}>Back to the review</a>
-          {v && <a className="btn primary" href={letterPdfUrl(review.id)} download>Download PDF</a>}
+          {v && (DEMO
+            ? <button className="btn primary" onClick={() => window.print()}>Print or save as PDF</button>
+            : <a className="btn primary" href={letterPdfUrl(review.id)} download>Download PDF</a>)}
         </div>
       </div>
       <p className="notice">This is a draft. The tool never sends it. Edit it, download it and send it yourself.</p>
@@ -67,7 +69,7 @@ export function LetterScreen({ review }: { review: Review }) {
             <textarea id="letter-text" className="letter-text" value={text} onChange={(e) => { setText(e.target.value); setOk(false); keepDraft(review.id, e.target.value === saved ? null : e.target.value); }} spellCheck rows={24} />
             <div className="row letter-actions">
               <button className="btn primary" onClick={save} disabled={busy || !dirty}>{busy ? "Saving" : "Save letter"}</button>
-              <span role="status" className="small muted">{dirty ? "Unsaved changes. The PDF uses the saved text." : ok ? "Saved." : "Saved text matches this page."}</span>
+              <span role="status" className="small muted">{dirty ? (DEMO ? "Unsaved changes." : "Unsaved changes. The PDF uses the saved text.") : ok ? "Saved." : "Saved text matches this page."}</span>
             </div>
             {problem && <div className="form-error" role="alert">{problem}</div>}
           </section>

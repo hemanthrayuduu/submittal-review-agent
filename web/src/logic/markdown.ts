@@ -18,7 +18,7 @@ export type Block =
   | { t: "hr" }
   | { t: "table"; head: Inline[][]; rows: Inline[][][] };
 
-const INLINE = /\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)\*(?![*\w])|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+const INLINE = /\\([*_#`[\]])|\*\*(.+?)\*\*|(?<![*\w])\*(?!\s)(.+?)\*(?![*\w])|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 export function parseInline(src: string): Inline[] {
   const out: Inline[] = [];
@@ -26,13 +26,14 @@ export function parseInline(src: string): Inline[] {
   for (const m of src.matchAll(INLINE)) {
     const at = m.index ?? 0;
     if (at > last) out.push({ t: "text", v: src.slice(last, at) });
-    if (m[1] !== undefined) out.push({ t: "strong", c: parseInline(m[1]) });
-    else if (m[2] !== undefined) out.push({ t: "em", c: parseInline(m[2]) });
-    else if (m[3] !== undefined) out.push({ t: "code", v: m[3] });
-    else if (m[4] !== undefined && m[5] !== undefined) {
-      const href = safeHref(m[5]);
+    if (m[1] !== undefined) out.push({ t: "text", v: m[1] }); // a sign the letter set aside as plain text
+    else if (m[2] !== undefined) out.push({ t: "strong", c: parseInline(m[2]) });
+    else if (m[3] !== undefined) out.push({ t: "em", c: parseInline(m[3]) });
+    else if (m[4] !== undefined) out.push({ t: "code", v: m[4] });
+    else if (m[5] !== undefined && m[6] !== undefined) {
+      const href = safeHref(m[6]);
       // An unsafe link keeps its words and loses the link.
-      out.push(href ? { t: "link", href, c: parseInline(m[4]) } : { t: "text", v: m[4] });
+      out.push(href ? { t: "link", href, c: parseInline(m[5]) } : { t: "text", v: m[5] });
     }
     last = at + m[0].length;
   }
@@ -79,8 +80,10 @@ export function parseMarkdown(src: string): Block[] {
       continue;
     }
     const para: string[] = [];
-    while (i < lines.length && (lines[i] ?? "").trim() && !/^(#{1,3}\s|\s*[-*]\s|\s*\d+[.)]\s|>)/.test(lines[i] ?? "")) { para.push((lines[i] ?? "").trim()); i++; }
-    blocks.push({ t: "p", c: parseInline(para.join(" ")) });
+    while (i < lines.length && (lines[i] ?? "").trim() && !/^(#{1,3}\s|\s*[-*]\s|\s*\d+[.)]\s|>)/.test(lines[i] ?? "")) { para.push(lines[i] ?? ""); i++; }
+    // Two spaces at the end of a line keep the break. The styles show it.
+    const text = para.map((l, n) => l.trim() + (n === para.length - 1 ? "" : l.endsWith("  ") ? "\n" : " ")).join("");
+    blocks.push({ t: "p", c: parseInline(text) });
   }
   return blocks;
 }

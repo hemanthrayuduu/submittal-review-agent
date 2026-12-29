@@ -1,4 +1,4 @@
-import { getProjects } from "../client";
+import { DEMO, getProjects } from "../client";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useAsync } from "../components/useAsync";
 import { ReviewRow, isOpen } from "../components/ReviewRow";
@@ -11,8 +11,9 @@ export function ProjectsScreen() {
     <div className="page">
       <div className="page-head">
         <h1>Projects</h1>
-        <a className="btn primary" href={href("projects", "new")}>New project</a>
+        {!DEMO && <a className="btn primary" href={href("projects", "new")}>New project</a>}
       </div>
+      {DEMO && <p className="notice">This tool gives an architect a first check of a product before it is installed. It compares the data sheet with the project spec, clause by clause, and drafts an outcome. A person decides. <strong>Open a review to see the evidence and decide it yourself.</strong> The project and the products are made up, and the reviews were recorded earlier.</p>}
       {value.state === "loading" && <Loading what="Loading projects" />}
       {value.state === "error" && <ErrorBox title="Could not load projects" message={value.message} onRetry={reload} />}
       {value.state === "ready" && value.data.length === 0 && (
@@ -46,7 +47,7 @@ export function ProjectsScreen() {
                   </ul>
                 )}
                 <div className="row project-foot">
-                  <a className="btn small" href={href("projects", p.id, "new-review")}>New review</a>
+                  {!DEMO && <a className="btn small" href={href("projects", p.id, "new-review")}>New review</a>}
                   {p.reviews.length > 3 && <a href={href("projects", p.id)}>All {p.reviews.length} reviews</a>}
                 </div>
               </li>

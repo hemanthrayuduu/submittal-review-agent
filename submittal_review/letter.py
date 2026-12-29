@@ -50,7 +50,7 @@ def draft_letter(*, project: str, section: str, product: str, outcome: Outcome, 
 
 
 def _item(f: Finding) -> str:
-    where = "; ".join(dict.fromkeys(f"{'spec' if c.doc == 'spec' else 'submittal'} page {c.page}" for c in f.citations))
+    where = "; ".join(dict.fromkeys(f"{c.doc} page {c.page}" for c in f.citations))
     return f"- **{f.clause}, {_line(f.name)}.** {_line(f.reason)}{f' ({where})' if where else ''}"
 
 

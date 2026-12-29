@@ -69,6 +69,6 @@ export const saveLetter = (id: string, markdown: string) =>
   request<{ markdown: string }>(`/reviews/${encodeURIComponent(id)}/letter`, json("PUT", { markdown }));
 export const getEvals = () => request<EvalRun[]>("/evals");
 
-export const fileUrl = (id: string, doc: Doc) => DEMO ? `/demo/${doc === "submittal" ? encodeURIComponent(id) : doc}.pdf` : `/api/reviews/${encodeURIComponent(id)}/files/${doc}.pdf`;
+export const fileUrl = (id: string, doc: Doc) => DEMO ? `/demo/${encodeURIComponent(id)}${doc === "submittal" ? "" : `-${doc}`}.pdf` : `/api/reviews/${encodeURIComponent(id)}/files/${doc}.pdf`;
 export const letterPdfUrl = (id: string) => `/api/reviews/${encodeURIComponent(id)}/letter.pdf`;
 export const eventsUrl = (id: string, after: number) => `/api/reviews/${encodeURIComponent(id)}/events?after=${after}`;

@@ -18,7 +18,7 @@ const data = {
   projects: [{ id: "library", name: "Library", reviews: [summary, { ...summary, id: "review-2" }] }],
   reviews: { "review-1": { id: "review-1", status: "waiting", verdict: null, project: { id: "library", name: "Library" }, findings: examples[0]!.findings } },
   highlights: { "review-1": { a: [{ doc: "spec", page: 1, quote: "q", boxes: [] }] } },
-  pages: { spec: { "1": "Static load limit: 250 psi. More words follow here." }, "review-1": { "1": "Wear layer 12 mil", "2": "Nothing" } },
+  pages: { "review-1-spec": { "1": "Static load limit: 250 psi. More words follow here." }, "review-1": { "1": "Wear layer 12 mil", "2": "Nothing" } },
   evals: [],
 } as unknown as DemoData;
 

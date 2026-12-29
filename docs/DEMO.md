@@ -1,7 +1,7 @@
 # The demo site
 
-The app needs Python, Postgres and a model key. The demo needs none of them: it is the same screens over eight recorded
-reviews of the made-up library project in `gate/`. A visitor can read the evidence, decide, and get the letter. What they
+The app needs Python, Postgres and a model key. The demo needs none of them: it is the same screens over 14 recorded
+reviews of the two made-up projects in `gate/`. A visitor can read the evidence, decide, and get the letter. What they
 decide stays in their own browser. They cannot upload files.
 
 `submittal demo` runs the real app on the gate's recorded answers and saves what it says, so it asks no model. If a

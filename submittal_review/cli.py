@@ -75,19 +75,26 @@ def serve(port: int = 8000, host: str = "127.0.0.1", local: Local = False) -> No
 def gate(
     record: Annotated[bool, typer.Option("--record", help="Ask the models again and keep their answers")] = False,
     accept: Annotated[bool, typer.Option("--accept", help="Make this score the new one to beat")] = False,
+    project: Annotated[str, typer.Option(help="Only this made-up project: library or distribution-center")] = "",
     local: Local = False,
 ) -> None:
     """Replay the recorded cases. Fails when a change makes the reviews worse."""
     from submittal_review.evals import gate as gates
 
     chosen = settings().use_claude_cli() if local else settings()
-    card, results = asyncio.run(gates.run(chosen, record=record))
-    for r in results:
-        typer.echo(f"{r.case_id:18} {r.error or r.outcome}")
-    typer.echo(card.model_dump_json(indent=1))
-    if accept and not card.errors:
-        gates.save_baseline(card)
-    found = gates.problems(card, results)
+    if project and project not in gates.PROJECTS:
+        raise typer.BadParameter(f"There is no project called {project}. Choose from: {', '.join(gates.PROJECTS)}.")
+    found = []
+    for name in [project] if project else gates.PROJECTS:
+        folder = gates.PROJECTS[name]
+        card, results = asyncio.run(gates.run(chosen, record=record, folder=folder))
+        typer.echo(name)
+        for r in results:
+            typer.echo(f"  {r.case_id:22} {r.error or r.outcome}")
+        typer.echo(card.model_dump_json(indent=1))
+        if accept and not card.errors:
+            gates.save_baseline(card, folder)
+        found += gates.problems(card, results, folder)
     for problem in found:
         typer.echo(f"BLOCKED: {problem}", err=True)
     raise typer.Exit(1 if found else 0)

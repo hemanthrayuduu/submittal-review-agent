@@ -1,4 +1,4 @@
-"""The check that every change has to pass: eight small cases, answered from a recording.
+"""The check that every change has to pass: small made-up cases from two projects, answered from a recording.
 
 A changed prompt asks a new question, and the recording has no answer to it, so the gate stops until someone records
 again. The new answers then have to score at least as well as the ones before.
@@ -16,6 +16,8 @@ from submittal_review.evals.metrics import Scorecard, score
 from submittal_review.llm import Recorder
 
 FOLDER = Path(__file__).parents[2] / "gate"
+COMMERCIAL = FOLDER / "distribution-center"  # a second project: solar and large equipment
+PROJECTS = {"library": FOLDER, "distribution-center": COMMERCIAL}
 # The evidence page is not in here: these data sheets have one page each.
 HIGHER_IS_BETTER = (
     "outcome_accuracy",
@@ -47,8 +49,8 @@ async def run(settings: Settings, *, record: bool = False, folder: Path = FOLDER
     review = runner("graph", settings, log=folder / "calls.jsonl", provider=recorder)
     cases = load(folder)
     results = [await review(case, 1) for case in cases]
-    if record and not any(r.error for r in results):
-        recorder.save()
+    if record:
+        recorder.save(drop_stale=not any(r.error for r in results))  # a broken run still paid for its answers
     return score(cases, results), results
 
 

@@ -223,24 +223,27 @@ SUBMITTALS = {
 }  # fmt: skip
 
 
-def drawings(path: Path) -> None:
-    """Two sheets with a schedule each, and enough around them that the crop has to be chosen."""
+SHEETS = (
+    ("A-601", "FINISHES", "ROOM FINISH SCHEDULE",
+     [("ROOM", "FLOOR", "BASE", "WALLS"), ("101 LOBBY", "VT-1", "RB-1", "P-1"),
+      ("104 READING ROOM", "VT-1", "RB-1", "P-2")],
+     "VT-1: SOLID VINYL TILE, FENNMARK TERRAIN 55, 18 X 18, COLOR SLATE 12"),
+    ("M-601", "MECHANICAL SCHEDULES", "EXHAUST FAN SCHEDULE",
+     [("MARK", "SERVES", "CFM", "S.P. IN. W.G.", "SONES", "BASIS OF DESIGN"),
+      ("EF-1", "PUBLIC TOILET 110", "110", "0.25", "1.5", "ALDERGATE CX-110"),
+      ("EF-2", "STAFF TOILET 112", "110", "0.25", "1.5", "ALDERGATE CX-110")],
+     "EXHAUST FANS EF-1 AND EF-2 RUN FROM OCCUPANCY SENSORS"),
+)  # fmt: skip
+
+
+def drawings(path: Path, project: str, sheets: tuple) -> None:
+    """Sheets with a schedule each, and enough around them that the crop has to be chosen."""
     doc = pymupdf.open()
-    for number, name, title, rows, note in (
-        ("A-601", "FINISHES", "ROOM FINISH SCHEDULE",
-         [("ROOM", "FLOOR", "BASE", "WALLS"), ("101 LOBBY", "VT-1", "RB-1", "P-1"),
-          ("104 READING ROOM", "VT-1", "RB-1", "P-2")],
-         "VT-1: SOLID VINYL TILE, FENNMARK TERRAIN 55, 18 X 18, COLOR SLATE 12"),
-        ("M-601", "MECHANICAL SCHEDULES", "EXHAUST FAN SCHEDULE",
-         [("MARK", "SERVES", "CFM", "S.P. IN. W.G.", "SONES", "BASIS OF DESIGN"),
-          ("EF-1", "PUBLIC TOILET 110", "110", "0.25", "1.5", "ALDERGATE CX-110"),
-          ("EF-2", "STAFF TOILET 112", "110", "0.25", "1.5", "ALDERGATE CX-110")],
-         "EXHAUST FANS EF-1 AND EF-2 RUN FROM OCCUPANCY SENSORS"),
-    ):  # fmt: skip
+    for number, name, title, rows, note in sheets:
         page = doc.new_page(width=2592, height=1728)
         page.draw_rect(pymupdf.Rect(36, 36, 2556, 1692), width=3)
         page.insert_text((1950, 1640), f"{number}  {name}", fontsize=28)
-        page.insert_text((1950, 1590), "RIVERBEND BRANCH LIBRARY", fontsize=18)
+        page.insert_text((1950, 1590), project, fontsize=18)
         x, y, wide = 1500, 260, 170
         page.insert_text((x, y - 24), title, fontsize=18)
         for r, row in enumerate(rows):
@@ -271,7 +274,7 @@ def main() -> None:
         head("23 34 23", "HVAC POWER VENTILATORS") + clauses(FAN_1), clauses(FAN_2),
     ]  # fmt: skip
     pdf(FOLDER / "spec.pdf", pages, SPEC_CSS)
-    drawings(FOLDER / "drawings.pdf")
+    drawings(FOLDER / "drawings.pdf", "RIVERBEND BRANCH LIBRARY", SHEETS)
     for name, sheets in SUBMITTALS.items():
         pdf(FOLDER / "submittals" / f"{name}.pdf", sheets)
 

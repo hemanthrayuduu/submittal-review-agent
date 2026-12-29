@@ -16,7 +16,7 @@ SETTINGS = Settings(_env_file=None)
 @pytest.fixture
 def folder(tmp_path):
     """The real gate files with no answers recorded, cut down to two cases to keep this quick."""
-    shutil.copytree(gate.FOLDER, tmp_path / "gate", ignore=shutil.ignore_patterns("answers.jsonl", "baseline.json"))
+    shutil.copytree(gate.FOLDER, tmp_path / "gate", ignore=shutil.ignore_patterns("*.jsonl", "baseline.json"))
     text = (tmp_path / "gate" / "cases.yaml").read_text()
     head, rest = text.split("cases:\n")
     kept = [c for c in rest.split("  - id: ")[1:] if c.startswith(("floor-approved", "floor-rejected"))]
@@ -61,6 +61,16 @@ async def test_recorded_answers_replay_without_any_model(folder, careless):
     assert len(careless.asked) == asked and not any(r.error for r in results)
 
 
+async def test_a_recording_that_breaks_keeps_every_answer_it_has(folder, careless, monkeypatch):
+    await gate.run(SETTINGS, record=True, folder=folder)
+    before = set((folder / "answers.jsonl").read_text().splitlines())
+    monkeypatch.setattr("submittal_review.graph.steps.prompt", lambda name: prompt(name) + "\nBe brief.")
+    careless.steps["critique"] = lambda r: 1 / 0
+    _, results = await gate.run(SETTINGS, record=True, folder=folder)
+    assert any(r.error for r in results)
+    assert before < set((folder / "answers.jsonl").read_text().splitlines())
+
+
 async def test_a_changed_prompt_is_blocked_until_answers_are_recorded_again(folder, careless, monkeypatch):
     card, _ = await gate.run(SETTINGS, record=True, folder=folder)
     gate.save_baseline(card, folder)
@@ -82,22 +92,24 @@ async def test_worse_answers_are_blocked_and_the_measure_is_named(folder, carele
     assert any(f.startswith("Missed: floor-rejected") for f in found)
 
 
-def test_the_committed_labels_point_at_real_clauses():
+@pytest.mark.parametrize("project", gate.PROJECTS)
+def test_the_committed_labels_point_at_real_clauses(project):
     from submittal_review.documents import Document
     from submittal_review.spec_book import SpecBook
 
-    for case in gate.load():
+    for case in gate.load(gate.PROJECTS[project]):
         book = SpecBook(Document.open(case.spec))
         real = {c.clause for c in book.clauses(book.find(case.section))}
         assert {e.clause for e in case.expected_findings} | set(case.requirement_clauses) <= real
         assert case.submittal.exists()
 
 
-@pytest.mark.skipif(not (gate.FOLDER / "baseline.json").exists(), reason="nothing recorded yet")
-async def test_the_committed_recording_still_passes():
-    card, results = await gate.run(SETTINGS)
-    assert gate.problems(card, results) == []
-    assert json.loads((gate.FOLDER / "baseline.json").read_text())["cases"] == 8
+@pytest.mark.parametrize("project, cases", [("library", 8), ("distribution-center", 6)])
+async def test_the_committed_recording_still_passes(project, cases):
+    folder = gate.PROJECTS[project]
+    card, results = await gate.run(SETTINGS, folder=folder)
+    assert gate.problems(card, results, folder) == []
+    assert json.loads((folder / "baseline.json").read_text())["cases"] == cases
 
 
 def test_an_equal_score_passes(tmp_path):

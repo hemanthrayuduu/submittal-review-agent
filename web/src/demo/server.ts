@@ -7,7 +7,7 @@ export interface DemoData {
   projects: Project[];
   reviews: Record<string, Review>;
   highlights: Record<string, Record<string, Highlight[]>>;
-  pages: Record<string, Record<string, string>>; // document, then page number
+  pages: Record<string, Record<string, string>>; // document ("review-1", "review-1-spec"), then page number
   evals: EvalRun[];
 }
 interface Kept { verdict: Verdict & { decided_at: string }; letter: string }
@@ -67,7 +67,7 @@ export function demoServer(data: DemoData, store: Store, now: () => Date = () =>
 
   function search(id: string, doc: string, q: string): Hit[] {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const pages = Object.entries(own(data.pages, doc === "submittal" ? id : doc));
+    const pages = Object.entries(own(data.pages, doc === "submittal" ? id : `${id}-${doc}`));
     return pages.flatMap(([page, text]) => {
       const low = text.toLowerCase();
       if (!words.length || !words.every((w) => low.includes(w))) return [];

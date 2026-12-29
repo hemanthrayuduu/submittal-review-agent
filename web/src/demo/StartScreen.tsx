@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import type { EvalRun, Finding, Highlight, Outcome, Review } from "../api";
+import type { EvalRun, Finding, Highlight, Outcome, Project, Review } from "../api";
 import { fileUrl, getEvals, getHighlights, getProjects, getReview } from "../client";
 import { OutcomeStamp } from "../components/OutcomeStamp";
 import { ErrorBox, Loading } from "../components/States";
@@ -15,14 +15,14 @@ import { startOver } from "./request";
 import { found, pickExample } from "./start";
 import "./start.css";
 
-interface Loaded { reviews: Review[]; example: { review: Review; finding: Finding; marks: Highlight[] } | null; evals: EvalRun[] }
+interface Building { project: Project; reviews: Review[] }
+interface Loaded { buildings: Building[]; example: { review: Review; finding: Finding; marks: Highlight[] } | null; evals: EvalRun[] }
 
 async function load(): Promise<Loaded> {
-  const [project] = await getProjects();
-  const reviews = await Promise.all((project?.reviews ?? []).map((r) => getReview(r.id)));
-  const picked = pickExample(reviews);
+  const buildings = await Promise.all((await getProjects()).map(async (project) => ({ project, reviews: await Promise.all(project.reviews.map((r) => getReview(r.id))) })));
+  const picked = buildings.map((b) => pickExample(b.reviews)).find(Boolean) ?? null;
   const marks = picked ? await getHighlights(picked.review.id, picked.finding.requirement_id) : [];
-  return { reviews, example: picked && { ...picked, marks }, evals: await getEvals() };
+  return { buildings, example: picked && { ...picked, marks }, evals: await getEvals() };
 }
 
 export default function StartScreen() {
@@ -31,7 +31,7 @@ export default function StartScreen() {
     <div className="start">
       <header className="start-head">
         <h1>Is this the product the architect asked for?</h1>
-        <p>Before a contractor installs a fan or a floor, they send its data sheet to the architect for approval. That package is called a <dfn>submittal</dfn>. Someone has to check it against the project&rsquo;s written requirements, line by line.</p>
+        <p>Before a contractor installs anything, from a floor tile to a solar panel, they send its data sheet to the architect for approval. That package is called a <dfn>submittal</dfn>. Someone has to check it against the project&rsquo;s written requirements, line by line.</p>
         <p>This tool does that first check and shows the evidence for every line. A person still decides.</p>
       </header>
       {value.state === "loading" && <Loading what="Loading the recorded reviews" />}
@@ -41,35 +41,21 @@ export default function StartScreen() {
   );
 }
 
-function Body({ reviews, example, evals }: Loaded) {
+const ABOUT: Record<string, string> = {
+  "distribution-center": "A very large warehouse with solar panels on its roof. The submittals cover the solar equipment, the rooftop cooling units and the main switchboard.",
+  library: "A small public building. The submittals cover bathroom fans and floor tiles.",
+};
+
+function Body({ buildings, example, evals }: Loaded) {
   const bench = evals.find((e) => e.set === "benchmark" && e.setup === "graph")?.overall;
   return (
     <>
       {example && <Example {...example} />}
 
       <section>
-        <h2>Eight submittals to try</h2>
-        <p className="muted">Two kinds of product for one library: bathroom fans and floor tiles. The library and the products are made up. The reviews are real answers from the tool, recorded earlier.</p>
-        <ul className="plain tries">
-          {reviews.map((r) => {
-            const outcome = r.verdict?.outcome ?? r.draft?.outcome;
-            return (
-              <li key={r.id}>
-                <a href={href("reviews", r.id)}>
-                  <strong>{[r.product?.manufacturer, r.product?.product].filter(Boolean).join(" ")}</strong>
-                  <span className="muted small">{r.product?.document_name}</span>
-                </a>
-                <span>{found(r)}</span>
-                {outcome && (
-                  <span>
-                    <span className={`try-outcome ${outcome}`}>{r.verdict ? `You decided: ${OUTCOME_LABEL[outcome].toLowerCase()}` : OUTCOME_LABEL[outcome]}</span>
-                    <span className="muted small">{OUTCOME_MEANS[outcome]}</span>
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <h2>{buildings.reduce((n, b) => n + b.reviews.length, 0)} submittals to try</h2>
+        <p className="muted">The buildings, makers and products are made up. The reviews are real answers from the tool, recorded earlier.</p>
+        {buildings.map((b) => <Submittals key={b.project.id} {...b} />)}
       </section>
 
       <div className="start-pair">
@@ -90,6 +76,35 @@ function Body({ reviews, example, evals }: Loaded) {
 
       <p className="muted small start-foot"><span className="start-reset">Your decisions stay in this browser. <button className="link" onClick={startOver}>Start over</button> to clear them. </span>To check your own documents, <a href={`${REPO}#try-it`}>run the app on your computer</a>.</p>
     </>
+  );
+}
+
+function Submittals({ project, reviews }: Building) {
+  return (
+    <div className="building">
+      <h3>{project.name}</h3>
+      {ABOUT[project.id] && <p className="muted">{ABOUT[project.id]}</p>}
+      <ul className="plain tries">
+        {reviews.map((r) => {
+          const outcome = r.verdict?.outcome ?? r.draft?.outcome;
+          return (
+            <li key={r.id}>
+              <a href={href("reviews", r.id)}>
+                <strong>{[r.product?.manufacturer, r.product?.product].filter(Boolean).join(" ")}</strong>
+                <span className="muted small">{r.product?.document_name}</span>
+              </a>
+              <span>{found(r)}</span>
+              {outcome && (
+                <span>
+                  <span className={`try-outcome ${outcome}`}>{r.verdict ? `You decided: ${OUTCOME_LABEL[outcome].toLowerCase()}` : OUTCOME_LABEL[outcome]}</span>
+                  <span className="muted small">{OUTCOME_MEANS[outcome]}</span>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

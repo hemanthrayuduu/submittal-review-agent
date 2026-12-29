@@ -82,8 +82,9 @@ uv run submittal serve                # http://127.0.0.1:8000
 Every model call is logged with its tokens and cost in `.data/calls/`. To see the steps in LangSmith as well, set
 `LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true`. That has not been tried with a real key yet.
 
-`gate/` holds a small made-up library project to try: `spec.pdf`, `drawings.pdf` and eight submittals, two for each
-outcome.
+`gate/` holds two small made-up projects to try, each with a `spec.pdf`, a `drawings.pdf` and submittals: a branch library
+(fans and floor tile, eight submittals) and, in `gate/distribution-center/`, a large warehouse with solar panels on its
+roof (modules, an inverter, rooftop cooling units and a switchboard, six submittals).
 
 ## Measuring it
 
@@ -97,7 +98,7 @@ uv run submittal fetch benchmark && uv run submittal eval benchmark --setup grap
   labels were written by AI agents that never saw this tool, and no person has confirmed them yet.
 - **AEC-Bench:** [36 submittal cases](https://github.com/nomic-ai/aec-bench), scored by the benchmark's own script. Its
   answer keys were never used for tuning.
-- **Gate:** the eight made-up cases, with every model answer recorded. CI replays them without a key. Changing a prompt
+- **Gate:** the 14 made-up cases, with every model answer recorded. CI replays them without a key. Changing a prompt
   makes the recording stale, so the build fails until someone records again (`uv run submittal gate --record`), and the
   new answers must score at least as well as the old.
 

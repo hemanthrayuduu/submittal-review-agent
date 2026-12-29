@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Action, Outcome, Review } from "../api";
-import { sendDecision } from "../client";
+import { HOME, sendDecision } from "../client";
 import { OutcomeStamp } from "../components/OutcomeStamp";
 import type { Mode } from "../components/review/ActionPanel";
 import { DecisionBar } from "../components/review/DecisionBar";
@@ -91,15 +91,15 @@ export function ReviewScreen({ review }: { review: Review }) {
 
   const p = review.product;
   const shownOutcome = review.verdict?.outcome ?? review.draft?.outcome ?? null;
-  const subtitle = [review.section ? `${review.section.number} ${review.section.title}` : "Section not set", p ? [p.manufacturer, p.product].filter(Boolean).join(" ") : ""].filter(Boolean).join(", ");
+  const name = p ? [p.manufacturer, p.product].filter(Boolean).join(" ") : "";
 
   return (
     <div className="review-shell">
       <header className="review-head">
         <div>
-          <div className="crumbs"><a href={href()}>Projects</a> / <a href={href("projects", review.project.id)}>{review.project.name}</a></div>
-          <h1>{review.project.name}</h1>
-          <div className="muted">{subtitle}</div>
+          <div className="crumbs"><a href={href()}>{HOME}</a> / <a href={href("projects", review.project.id)}>{review.project.name}</a></div>
+          <h1>{name || review.files.submittal?.name || "Submittal"}</h1>
+          <div className="muted">{review.section ? `Checked against spec section ${review.section.number} ${review.section.title}` : "Section not set"}</div>
           {review.draft && !decided && (
             <details className="draft-why">
               <summary>Why the draft says {review.draft.outcome.replace(/_/g, " ")}</summary>
@@ -111,7 +111,7 @@ export function ReviewScreen({ review }: { review: Review }) {
         </div>
         <div className="head-right">
           {shownOutcome && <OutcomeStamp outcome={shownOutcome} decided={decided} />}
-          <button className="btn small" onClick={() => setNotChecked(true)}>Not checked here ({review.not_checked.length})</button>
+          <button className="btn small" onClick={() => setNotChecked(true)}>What was not checked ({review.not_checked.length})</button>
         </div>
       </header>
       {decided && review.verdict && <div className="banner" role="status">Decided by {review.verdict.reviewer}. This review is read only.</div>}

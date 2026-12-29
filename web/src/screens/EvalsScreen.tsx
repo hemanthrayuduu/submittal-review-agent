@@ -56,7 +56,7 @@ export function EvalsScreen() {
       {value.state === "ready" && value.data.length === 0 && <Empty title="No scored runs yet"><p>Scores appear here after a run is scored against a set of known cases.</p></Empty>}
       {value.state === "ready" && value.data.length > 0 && (
         <>
-          <div className="panel table-scroll">
+          <div className="panel table-scroll" tabIndex={0} role="region" aria-label="Scores table">
             <table className="evals">
               <caption className="sr-only">Scores by run. Each number says how many cases it rests on. Not measured is shown in words, never as zero.</caption>
               <thead>

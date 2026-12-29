@@ -64,33 +64,7 @@ export function FindingDetail({ review, finding, action, readOnly, mode, setMode
         <p>{finding.requirement}</p>
       </div>
 
-      <div className="docs">
-        <DocPane
-          reviewId={review.id} doc="spec" title={`Spec page, clause ${finding.clause}`} pages={specPages}
-          citations={by("spec")} highlights={hl("spec")}
-          empty={by("spec").length === 0 ? "No spec page was recorded for this clause. Showing the start of the spec." : undefined}
-        />
-        <div>
-          {hasSheet && hasDrawings && (
-            <div className="row seg" role="group" aria-label="Second document">
-              <button className="btn small" aria-pressed={second === "submittal"} onClick={() => setSecond("submittal")}>Data sheet</button>
-              <button className="btn small" aria-pressed={second === "drawings"} onClick={() => setSecond("drawings")}>Drawings</button>
-            </div>
-          )}
-          {secondFile ? (
-            <DocPane
-              reviewId={review.id} doc={second} title={second === "drawings" ? "Drawings page" : "Data sheet page"} pages={secondFile.pages}
-              citations={secondCites} highlights={hl(second)}
-              empty={secondCites.length === 0 ? (second === "submittal" ? "The data sheet has nothing on this. There is no quote to show. You can still search the data sheet below." : "The drawings have nothing on this.") : undefined}
-            />
-          ) : (
-            <section className="doc-pane"><h3>Data sheet page</h3><p className="doc-empty">This document is not available for this review.</p></section>
-          )}
-        </div>
-      </div>
-      {hlProblem && <p className="small muted">{hlProblem}</p>}
-
-      <div className="verdict-dock">
+      <div className="verdict">
       <section className="why">
         <h3>{WHY[group]}</h3>
         <p>{finding.reason || "No reason was given."}</p>
@@ -106,6 +80,33 @@ export function FindingDetail({ review, finding, action, readOnly, mode, setMode
         <ActionPanel finding={finding} action={action} mode={mode} setMode={setMode} onAgree={onAgree} onSave={onSave} onUndo={onUndo} />
       )}
       </div>
+
+      <div className="docs">
+        <DocPane
+          reviewId={review.id} doc="spec" title="Spec" pages={specPages}
+          citations={by("spec")} highlights={hl("spec")}
+          empty={by("spec").length === 0 ? "No spec page was recorded for this clause. Showing the start of the spec." : undefined}
+        />
+        <div>
+          {hasSheet && hasDrawings && (
+            <div className="row seg" role="group" aria-label="Second document">
+              <button className="btn small" aria-pressed={second === "submittal"} onClick={() => setSecond("submittal")}>Data sheet</button>
+              <button className="btn small" aria-pressed={second === "drawings"} onClick={() => setSecond("drawings")}>Drawings</button>
+            </div>
+          )}
+          {secondFile ? (
+            <DocPane
+              reviewId={review.id} doc={second} title={second === "drawings" ? "Drawings" : "Data sheet"} pages={secondFile.pages}
+              citations={secondCites} highlights={hl(second)}
+              empty={secondCites.length === 0 ? (second === "submittal" ? "The data sheet has nothing on this. There is no quote to show. You can still search it." : "The drawings have nothing on this.") : undefined}
+            />
+          ) : (
+            <section className="doc-pane"><h3>Data sheet</h3><p className="doc-empty">This document is not available for this review.</p></section>
+          )}
+        </div>
+      </div>
+      {hlProblem && <p className="small muted">{hlProblem}</p>}
+
     </article>
   );
 }

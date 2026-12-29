@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DEMO } from "../client";
+import { DEMO, HOME } from "../client";
 import { DemoBar } from "../demo/DemoBar";
 import { href } from "../router";
 
@@ -10,7 +10,7 @@ export function Shell({ route, children }: { route: string[]; children: ReactNod
       <header className="topbar">
         <a className="brand" href={href()}>Submittal review</a>
         <nav aria-label="Main">
-          <a href={href()} aria-current={area === "projects" ? "page" : undefined}>Projects</a>
+          <a href={href()} aria-current={area === "projects" ? "page" : undefined}>{HOME}</a>
           <a href={href("evals")} aria-current={area === "evals" ? "page" : undefined}>Scores</a>
         </nav>
         <span className="spacer" />

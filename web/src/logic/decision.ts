@@ -6,6 +6,13 @@ export const OUTCOME_LABEL: Record<Outcome, string> = {
   revise_and_resubmit: "Revise and resubmit",
   rejected: "Rejected",
 };
+/** What the outcome tells the contractor to do, for people who don't know the trade's words. */
+export const OUTCOME_MEANS: Record<Outcome, string> = {
+  approved: "Can be installed",
+  approved_as_noted: "Can be installed if the notes are followed",
+  revise_and_resubmit: "Send it again with better documents",
+  rejected: "Send a different product",
+};
 export const OUTCOMES: Outcome[] = ["approved", "approved_as_noted", "revise_and_resubmit", "rejected"];
 
 export const EDIT_STATUSES: Status[] = ["MET", "NOT_MET", "CANNOT_VERIFY"];
@@ -30,7 +37,7 @@ export function cleanAction(a: Action): Action {
 }
 
 export function approvalProblem(reviewer: string, actions: Action[]): string | null {
-  if (!reviewer.trim()) return "Enter your name before approving.";
+  if (!reviewer.trim()) return "Enter your name first.";
   for (const a of actions) {
     const p = actionProblem(a);
     if (p) return p;

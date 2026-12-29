@@ -2,7 +2,7 @@
 .review-shell { display: flex; flex-direction: column; height: calc(100dvh - 56px); min-height: 520px; }
 .review-head { display: flex; justify-content: space-between; gap: 16px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .review-head h1 { font-size: 1.35rem; }
-.head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.head-right { display: flex; align-items: center; gap: 16px; }
 .product-summary { max-width: 70ch; margin-top: 2px; }
 .banner { background: var(--accent-soft); padding: 8px 24px; font-weight: 600; border-bottom: 1px solid var(--line); }
 .draft-why { margin-top: 6px; max-width: 70ch; }
@@ -10,8 +10,8 @@
 .review-body { flex: 1; overflow: hidden; display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 0; background: linear-gradient(to right, var(--panel) 340px, transparent 340px); }
 .review-left { border-right: 1px solid var(--line); background: var(--panel); padding: 8px 14px 16px; overflow-y: auto; }
 .review-right { padding: 18px 24px 0; min-width: 0; overflow-y: auto; }
-.verdict-dock { position: sticky; bottom: -2px; z-index: 2; background: var(--paper); border-top: 1px solid var(--line-strong); margin: 0 -24px; padding: 10px 24px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; box-shadow: 0 -6px 12px -8px rgba(0,0,0,.25); }
-.verdict-dock .why p { margin: 0 0 4px; }
+.verdict { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; }
+.verdict .why p { margin: 0 0 4px; }
 .keys { margin-top: 12px; }
 
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 -14px 12px; padding: 0 10px; position: sticky; top: 0; background: var(--panel); z-index: 1; }
@@ -26,26 +26,29 @@
 .card-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 2px; }
 .chip.done { color: var(--ink); background: var(--sunk); }
 
-.detail { display: grid; gap: 14px; max-width: 1100px; }
+/* The reason comes first. The documents take all the height that is left. */
+.detail { display: flex; flex-direction: column; gap: 14px; max-width: 1400px; min-height: 100%; padding-bottom: 16px; }
+.card-name::first-letter, .detail-head h2::first-letter { text-transform: uppercase; }
 .detail-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .detail-head h2 { font: 600 1.4rem var(--serif); }
 .flagged { border: 2px solid var(--unsure); background: var(--unsure-bg); color: var(--ink); padding: 10px 14px; border-radius: 8px; }
 .requirement { border-left: 3px solid var(--line-strong); padding-left: 12px; max-width: 80ch; }
 .requirement p { margin: 2px 0 0; font-family: var(--serif); font-size: 1.05rem; }
 
-.docs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.docs { flex: 1 0 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .docs > * { min-width: 0; }
-.doc-pane { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
-.doc-head h3 { font-size: 0.98rem; }
+.docs > div { display: flex; flex-direction: column; }
+.docs > div > .doc-pane { flex: 1; }
+.doc-pane { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.doc-bar h3 { font-size: 1rem; margin-right: 4px; }
 .doc-empty { background: var(--unsure-bg); border-left: 4px solid var(--unsure); padding: 8px 12px; border-radius: 4px; margin: 0; font-weight: 600; }
 .doc-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .doc-gap { flex: 1; }
 .page-jump { display: flex; align-items: center; gap: 6px; }
 .page-jump input { width: 64px; min-height: 32px; padding: 2px 6px; }
-.zoom-val { min-width: 3em; text-align: center; }
 .cited { gap: 6px; }
 .seg { margin-bottom: 8px; }
-.doc-view { overflow: auto; max-height: min(46vh, 520px); background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; min-height: 160px; }
+.doc-view { flex: 1 1 0; overflow: auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 4px; min-height: 200px; }
 .pdf-page { position: relative; background: #fff; margin: 0 auto; }
 .pdf-page canvas { display: block; }
 .pdf-overlay { position: absolute; inset: 0; pointer-events: none; }
@@ -81,19 +84,25 @@
 .not-checked { display: grid; gap: 12px; }
 .row.end { justify-content: flex-end; }
 
-@media (max-width: 1100px) { .review-body { grid-template-columns: 290px minmax(0, 1fr); background: linear-gradient(to right, var(--panel) 290px, transparent 290px); } .decision { grid-template-columns: 1fr; } .decision-go { justify-items: start; } }
+@media (max-width: 1100px) { .review-body { grid-template-columns: 290px minmax(0, 1fr); background: linear-gradient(to right, var(--panel) 290px, transparent 290px); } .decision { grid-template-columns: 1fr auto; } .decision-note { grid-column: 1 / -1; order: 3; } .decision-error { order: -1; } }
 @media (max-width: 760px) {
   .review-shell { height: auto; }
   .review-body { overflow: visible; }
   .review-left, .review-right { overflow: visible; }
-  .verdict-dock { grid-template-columns: 1fr; position: static; margin: 0; padding: 0; box-shadow: none; border: 0; }
-  .decision { position: sticky; bottom: 0; }
-  .review-body { grid-template-columns: 1fr; background: none; }
-  .review-left { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
-  .docs { grid-template-columns: 1fr; }
+  .verdict, .decision { grid-template-columns: 1fr; }
+  .decision-go { justify-items: stretch; }
+  .cards { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -14px; padding: 3px 14px 8px; }
+  .cards > li { flex: 0 0 240px; scroll-snap-align: center; display: grid; }
+  .keys, .action-buttons kbd { display: none; }
+  .action-buttons .btn { flex: 1; min-width: 0; }
+  .review-body { grid-template-columns: minmax(0, 1fr); background: none; }
+  .review-left { min-width: 0; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+  .docs { grid-template-columns: 1fr; flex: none; }
+  .doc-view { flex: none; height: 36vh; }
+  .doc-bar h3 { flex: 1 0 100%; }
+  .page-jump input { width: 48px; }
   .review-right { padding: 14px 14px 30px; }
-  .review-head, .decision, .draft-why, .banner { padding-left: 14px; padding-right: 14px; }
-  .head-right { align-items: flex-start; }
+  .review-head, .decision, .banner { padding-left: 14px; padding-right: 14px; }
   .topbar .promise { display: none; }
   .topbar { padding: 10px 14px; }
   .page { padding: 20px 14px 48px; }

@@ -1,4 +1,6 @@
+import { lazy, Suspense } from "react";
 import { DEMO } from "./client";
+import { Loading } from "./components/States";
 import { NoUploads } from "./demo/NoUploads";
 import { Shell } from "./components/Shell";
 import { useRoute } from "./router";
@@ -9,8 +11,11 @@ import { ProjectScreen } from "./screens/ProjectScreen";
 import { ProjectsScreen } from "./screens/ProjectsScreen";
 import { ReviewRoute } from "./screens/ReviewRoute";
 
+const StartScreen = DEMO ? lazy(() => import("./demo/StartScreen")) : null;
+
 function Screen({ route }: { route: string[] }) {
   const [a, b, c] = route;
+  if (!a && StartScreen) return <Suspense fallback={<div className="page"><Loading what="Loading" /></div>}><StartScreen /></Suspense>;
   if (!a) return <ProjectsScreen />;
   if (DEMO && a === "projects" && (b === "new" || c === "new-review")) return <NoUploads />;
   if (a === "projects" && b === "new") return <NewProjectScreen />;

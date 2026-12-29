@@ -15,8 +15,8 @@ npm --prefix web ci --ignore-scripts
 npm --prefix web run build:demo
 uv run submittal demo                         # writes web/dist-demo/demo
 npx vite preview web --outDir dist-demo       # look at it on this computer
-netlify deploy --no-build --dir web/dist-demo         # a draft link
-netlify deploy --no-build --dir web/dist-demo --prod  # the real address
+netlify deploy --dir web/dist-demo         # a draft link
+netlify deploy --dir web/dist-demo --prod  # the real address
 ```
 
 Two things differ from the app. The letter is written in the browser by `web/src/demo/letter.ts`, and

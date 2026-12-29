@@ -11,6 +11,7 @@ import { PdfPage } from "../components/pdf/PdfPage";
 import { OUTCOME_LABEL, OUTCOME_MEANS } from "../logic/decision";
 import { href } from "../router";
 import { REPO } from "./links";
+import { startOver } from "./request";
 import { found, pickExample } from "./start";
 import "./start.css";
 
@@ -87,7 +88,7 @@ function Body({ reviews, example, evals }: Loaded) {
         </section>
       </div>
 
-      <p className="muted small start-foot">To check your own documents, <a href={`${REPO}#try-it`}>run the app on your computer</a>.</p>
+      <p className="muted small start-foot"><span className="start-reset">Your decisions stay in this browser. <button className="link" onClick={startOver}>Start over</button> to clear them. </span>To check your own documents, <a href={`${REPO}#try-it`}>run the app on your computer</a>.</p>
     </>
   );
 }

@@ -1,46 +1,46 @@
-.start { max-width: 1080px; margin: 0 auto; padding: 40px 24px 64px; display: grid; gap: 44px; }
+.start { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; display: grid; gap: 48px; }
 .start-head { display: grid; gap: 12px; }
-.start-head h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); line-height: 1.1; max-width: 18ch; text-wrap: balance; }
-.start-head p { margin: 0; max-width: 68ch; font-size: 1.08rem; }
-.start-head dfn { font-style: normal; font-weight: 650; }
-.start h2 { font: 600 1.4rem/1.25 var(--serif); margin-bottom: 8px; }
+.start-head h1 { font-size: var(--t-hero); line-height: 1.1; max-width: 18ch; text-wrap: balance; }
+.start-head p { margin: 0; max-width: 68ch; font-size: var(--t-md); }
+.start-head dfn { font-style: normal; font-weight: 600; }
+.start h2 { font: 600 var(--t-xl)/1.25 var(--serif); margin-bottom: 8px; }
 
 /* The check itself: two real pages, one answer. */
-.example { background: var(--panel); border: 1.5px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.example { background: var(--panel); border: 1.5px solid var(--line-strong); border-radius: var(--radius-lg); overflow: hidden; }
 .example-pages { display: grid; grid-template-columns: 1fr 1fr; }
 .example figure { margin: 0; min-width: 0; }
 .example figure + figure { border-left: 1px solid var(--line-strong); }
-.example figcaption { padding: 12px 20px 10px; font-weight: 650; }
+.example figcaption { padding: 12px 24px 8px; font-weight: 600; }
 .clip { position: relative; overflow: hidden; background: #fff; border-block: 1px solid var(--line); }
-.example-verdict { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px 24px; align-items: center; padding: 18px 20px; }
+.example-verdict { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px 24px; align-items: center; padding: 16px 24px; }
 .example-verdict p { margin: 4px 0 0; max-width: 60ch; }
 
-.building { margin-top: 26px; }
-.building h3 { font: 600 1.15rem/1.3 var(--serif); }
+.building { margin-top: 24px; }
+.building h3 { font: 600 var(--t-md)/1.3 var(--serif); }
 .building p { margin: 2px 0 0; max-width: 75ch; }
-.tries { border-top: 1px solid var(--line-strong); margin-top: 14px; }
-.tries li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr) 17rem; gap: 4px 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tries { border-top: 1px solid var(--line-strong); margin-top: 16px; }
+.tries li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr) 15rem; gap: 4px 24px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .tries a { display: grid; text-decoration: none; }
 .tries a strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .tries a:hover strong { text-decoration-thickness: 2px; }
-.try-outcome { display: block; font-weight: 650; }
+.try-outcome { display: block; font-weight: 600; }
 .try-outcome.approved, .try-outcome.approved_as_noted { color: var(--good); }
 .try-outcome.revise_and_resubmit { color: var(--unsure); }
 .try-outcome.rejected { color: var(--bad); }
 
-.start-pair { display: grid; grid-template-columns: 1.25fr 1fr; gap: 36px 56px; }
-.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+.start-pair { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px 48px; }
+.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
 .start-foot { margin: 0; border-top: 1px solid var(--line); padding-top: 16px; }
 
 /* The top bar has this link too, but not on a phone. */
 .start-reset { display: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .start-reset { display: inline; }
-  .start { padding: 26px 16px 48px; gap: 34px; }
+  .start { padding: 24px 16px 48px; gap: 32px; }
   .example-pages, .start-pair { grid-template-columns: 1fr; }
   .example figure + figure { border-left: 0; }
-  .example figcaption { padding-inline: 14px; }
-  .example-verdict { grid-template-columns: 1fr; padding: 14px; justify-items: start; }
+  .example figcaption { padding-inline: 16px; }
+  .example-verdict { grid-template-columns: 1fr; padding: 16px; justify-items: start; }
   .tries li { grid-template-columns: 1fr; gap: 2px; }
 }

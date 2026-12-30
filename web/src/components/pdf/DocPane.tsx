@@ -1,17 +1,14 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import type { Citation, Doc, Highlight, Hit } from "../../api";
 import { fileUrl, searchDoc } from "../../client";
 import { Loading } from "../States";
 import { loadPdf } from "./loadPdf";
 import { PdfPage } from "./PdfPage";
-
-const ZOOMS = [0.6, 0.8, 1, 1.25, 1.5, 2, 3];
-/** A little wider than the pane, so the text is readable and the blank margins fall outside. More on a phone. */
-const startZoom = () => ZOOMS.indexOf(window.innerWidth <= 760 ? 2 : 1.25);
+import { quoteLeft, startZoom, ZOOMS } from "./view";
 
 /** One document: a page at a time, with page controls, zoom, search and the quoted words highlighted. */
-export function DocPane({ reviewId, doc, title, citations, highlights, empty, pages }: {
+export function DocPane({ reviewId, doc, title, citations, highlights, empty, pages, switcher }: {
   reviewId: string;
   doc: Doc;
   title: string;
@@ -19,13 +16,14 @@ export function DocPane({ reviewId, doc, title, citations, highlights, empty, pa
   highlights: Highlight[];
   empty?: string; // shown above the page when there is no quote
   pages: number;
+  switcher?: ReactNode; // stands in for the title when only one document fits
 }) {
   const url = fileUrl(reviewId, doc);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [error, setError] = useState(""); // the document did not open
   const [drawError, setDrawError] = useState(""); // this page did not draw. Another page may
   const [page, setPage] = useState(citations[0]?.page ?? 1);
-  const [zoomIdx, setZoomIdx] = useState(startZoom);
+  const [ownZoom, setOwnZoom] = useState<number | null>(null); // what the reader chose. null: whatever suits the quote
   const [laidOut, setLaidOut] = useState(0);
   const onSized = useCallback(() => setLaidOut((n) => n + 1), []);
   const [width, setWidth] = useState(0);
@@ -60,6 +58,9 @@ export function DocPane({ reviewId, doc, title, citations, highlights, empty, pa
   useEffect(() => { setDrawError(""); }, [page, pdf]);
   const here = highlights.filter((h) => h.page === page);
   const boxes = here.flatMap((h) => h.boxes);
+  const quoted = here[0]?.boxes ?? [];
+  const zoom = ownZoom ?? startZoom(window.innerWidth, width, quoted);
+  const zoomIdx = ZOOMS.indexOf(zoom);
 
   // Bring the first highlight into view when the page or the finding changes.
   useEffect(() => {
@@ -74,9 +75,7 @@ export function DocPane({ reviewId, doc, title, citations, highlights, empty, pa
       return;
     }
     const dv = v.getBoundingClientRect(), dh = h.getBoundingClientRect();
-    // Leave room for the clause number on the left, but not at the price of cutting the quote on the right.
-    const lead = Math.max(8, Math.min(56, v.clientWidth - dh.width - 10));
-    v.scrollTo({ top: v.scrollTop + (dh.top - dv.top) - v.clientHeight / 3, left: Math.max(0, v.scrollLeft + (dh.left - dv.left) - lead) });
+    v.scrollTo({ top: v.scrollTop + (dh.top - dv.top) - v.clientHeight / 3, left: quoteLeft(quoted, h.parentElement?.clientWidth ?? 0, v.clientWidth) });
   }, [page, pdf, citeKey, boxes.length, laidOut]);
 
   const [searchOpen, setSearchOpen] = useState(false);
@@ -95,12 +94,13 @@ export function DocPane({ reviewId, doc, title, citations, highlights, empty, pa
   }
 
   const cited = [...new Set(citations.map((c) => c.page))];
-  const zoom = ZOOMS[zoomIdx] ?? 1;
 
   return (
     <section className="doc-pane" aria-label={title}>
       <div className="doc-bar">
         <h3>{title}</h3>
+        {switcher}
+        <div className="doc-group">
         <button className="btn small" onClick={() => go(page - 1)} disabled={page <= 1} aria-label={`${title}: previous page`}>&lsaquo;</button>
         <label className="page-jump">
           <span className="sr-only">Page number</span>
@@ -108,11 +108,13 @@ export function DocPane({ reviewId, doc, title, citations, highlights, empty, pa
           <span className="muted small">of {total}</span>
         </label>
         <button className="btn small" onClick={() => go(page + 1)} disabled={page >= total} aria-label={`${title}: next page`}>&rsaquo;</button>
-        <span className="doc-gap" />
-        <button className="btn small" onClick={() => setZoomIdx((i) => Math.max(0, i - 1))} disabled={zoomIdx === 0} aria-label={`${title}: zoom out`}>&minus;</button>
+        </div>
+        <div className="doc-group">
+        <button className="btn small" onClick={() => setOwnZoom(ZOOMS[Math.max(0, zoomIdx - 1)]!)} disabled={zoomIdx === 0} aria-label={`${title}: zoom out`}>&minus;</button>
         <span className="sr-only" aria-live="polite">{title} at {Math.round(zoom * 100)}%</span>
-        <button className="btn small" onClick={() => setZoomIdx((i) => Math.min(ZOOMS.length - 1, i + 1))} disabled={zoomIdx === ZOOMS.length - 1} aria-label={`${title}: zoom in`}>+</button>
+        <button className="btn small" onClick={() => setOwnZoom(ZOOMS[Math.min(ZOOMS.length - 1, zoomIdx + 1)]!)} disabled={zoomIdx === ZOOMS.length - 1} aria-label={`${title}: zoom in`}>+</button>
         <button className="btn small" onClick={() => setSearchOpen((o) => !o)} aria-expanded={searchOpen} aria-controls={`${searchId}-form`}>Search</button>
+        </div>
       </div>
       {searchOpen && <form id={`${searchId}-form`} className="doc-search" onSubmit={submitSearch} role="search" aria-label={`${title}: search`}>
         <label htmlFor={searchId} className="sr-only">Search {title}</label>

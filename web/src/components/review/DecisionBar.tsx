@@ -46,7 +46,7 @@ export function DecisionBar({ review, outcome, setOutcome, reviewer, setReviewer
       </div>
       <div className="decision-note small muted">
         {changed ? <span><strong>Different from the draft ({OUTCOME_LABEL[draft].toLowerCase()}).</strong> </span> : null}
-        <strong>{OUTCOME_LABEL[outcome]}:</strong> {OUTCOME_MEANS[outcome].toLowerCase()}. You have answered {touched} of {total} findings, and can confirm now or answer more first. Nothing is sent: you get a letter to edit.
+        <strong>{OUTCOME_LABEL[outcome]}:</strong> {OUTCOME_MEANS[outcome].toLowerCase()}. {touched} of {total} findings answered. Nothing is sent: you get a letter to edit.
       </div>
       <div className="decision-go">
         <button className="btn primary big" disabled={busy} onClick={() => { if (!reviewer.trim()) name.current?.focus(); onApprove(); }}>

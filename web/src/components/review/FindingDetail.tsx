@@ -40,6 +40,23 @@ export function FindingDetail({ review, finding, action, readOnly, mode, setMode
   const [second, setSecond] = useState<Doc>("submittal");
   useEffect(() => { setSecond(!hasSheet && hasDrawings ? "drawings" : "submittal"); }, [finding.requirement_id, hasSheet, hasDrawings]);
 
+  // Where only one document fits, the data sheet comes first: the spec's own words are already quoted above.
+  const [front, setFront] = useState<"spec" | "second">("second");
+  const docs = useRef<HTMLDivElement>(null);
+  const show = (doc: Doc) => {
+    if (doc !== "spec") setSecond(doc);
+    setFront(doc === "spec" ? "spec" : "second");
+    // Each document carries its own copy of the switch, so the focus moves to the one now on screen.
+    requestAnimationFrame(() => docs.current?.querySelector<HTMLElement>(`:scope > ${doc === "spec" ? "section" : "div"} .doc-switch [aria-pressed="true"]`)?.focus());
+  };
+  const switcher = (
+    <div className="doc-switch" role="group" aria-label="Document to show">
+      <button className="btn small" aria-pressed={front === "spec"} onClick={() => show("spec")}>Spec</button>
+      <button className="btn small" aria-pressed={front === "second" && second === "submittal"} onClick={() => show("submittal")}>Data sheet</button>
+      {hasDrawings && <button className="btn small" aria-pressed={front === "second" && second === "drawings"} onClick={() => show("drawings")}>Drawings</button>}
+    </div>
+  );
+
   const group = groupOf(finding.status);
   const specPages = review.files.spec?.pages ?? 1;
   const secondFile = review.files[second];
@@ -81,9 +98,9 @@ export function FindingDetail({ review, finding, action, readOnly, mode, setMode
       )}
       </div>
 
-      <div className="docs">
+      <div className="docs" ref={docs} data-front={front}>
         <DocPane
-          reviewId={review.id} doc="spec" title="Spec" pages={specPages}
+          reviewId={review.id} doc="spec" title="Spec" pages={specPages} switcher={switcher}
           citations={by("spec")} highlights={hl("spec")}
           empty={by("spec").length === 0 ? "No spec page was recorded for this clause. Showing the start of the spec." : undefined}
         />
@@ -96,12 +113,12 @@ export function FindingDetail({ review, finding, action, readOnly, mode, setMode
           )}
           {secondFile ? (
             <DocPane
-              reviewId={review.id} doc={second} title={second === "drawings" ? "Drawings" : "Data sheet"} pages={secondFile.pages}
+              reviewId={review.id} doc={second} title={second === "drawings" ? "Drawings" : "Data sheet"} pages={secondFile.pages} switcher={switcher}
               citations={secondCites} highlights={hl(second)}
               empty={secondCites.length === 0 ? (second === "submittal" ? "The data sheet has nothing on this. There is no quote to show. You can still search it." : "The drawings have nothing on this.") : undefined}
             />
           ) : (
-            <section className="doc-pane"><h3>Data sheet</h3><p className="doc-empty">This document is not available for this review.</p></section>
+            <section className="doc-pane"><div className="doc-bar"><h3>Data sheet</h3>{switcher}</div><p className="doc-empty">This document is not available for this review.</p></section>
           )}
         </div>
       </div>

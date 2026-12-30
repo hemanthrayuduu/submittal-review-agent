@@ -114,7 +114,6 @@ export function ReviewScreen({ review }: { review: Review }) {
           <button className="btn small" onClick={() => setNotChecked(true)}>What was not checked ({review.not_checked.length})</button>
         </div>
       </header>
-      {decided && review.verdict && <div className="banner" role="status">Decided by {review.verdict.reviewer}. This review is read only.</div>}
 
       {review.findings.length === 0 ? (
         <div className="state panel"><h2>No findings</h2><p>Nothing was checked in this review. See the list of what was not checked and why.</p></div>

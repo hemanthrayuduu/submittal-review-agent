@@ -408,7 +408,8 @@ class Steps:
 
     async def decide(self, state: Review) -> dict:
         findings = [Finding(**f) for f in state["findings"].values()]
-        decision = decide(findings, wrong_document=wrong_document(state["product"]))
+        named = bool(state.get("named_product"))
+        decision = decide(findings, wrong_document=wrong_document(state["product"]), named_product=named)
         tell(step="decide", state="done", outcome=decision.outcome, rule=decision.rule, because=decision.because)
         return {"decision": decision.model_dump(mode="json")}
 

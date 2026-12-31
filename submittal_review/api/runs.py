@@ -108,6 +108,7 @@ class Runs:
         return {
             "review_id": str(record["id"]), "spec_path": files["spec"], "submittal_path": files["submittal"],
             "drawings_path": files["drawings"], "section": record["section_asked"],
+            "named_product": record["named_product"],
             "options": {"drawings": bool(files["drawings"]) and self._settings.read_drawings},
         }  # fmt: skip
 

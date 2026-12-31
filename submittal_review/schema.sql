@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     project_id uuid NOT NULL REFERENCES projects ON DELETE CASCADE,
     submittal_id uuid NOT NULL REFERENCES documents ON DELETE CASCADE,
     section_asked text,       -- what the person chose, if anything
+    named_product boolean NOT NULL DEFAULT false,  -- the person says it is the exact product the project names
     status text NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'stopped', 'waiting', 'decided', 'failed')),
     error text NOT NULL DEFAULT '',
     title text NOT NULL,
@@ -36,6 +37,9 @@ CREATE TABLE IF NOT EXISTS reviews (
     seconds double precision NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- For databases made before this column was there.
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS named_product boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS events (
     review_id uuid NOT NULL REFERENCES reviews ON DELETE CASCADE,

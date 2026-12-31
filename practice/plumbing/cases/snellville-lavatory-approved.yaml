@@ -2,6 +2,7 @@ id: snellville-lavatory-approved
 project: snellville-briscoe-park
 section: "22 40 00"
 product: "Kohler Greenwich K-2032-0 wall-mount lavatory (white)"
+named_product: true  # spec, page 773, P301H
 submittal: {url: "https://resources.kohler.com/webassets/kpna/catalog/pdf/en/K-2032_spec_US-CA_Kohler_en.pdf", sha256: "71bf96b5a53c8e931a4c7e07457b8746853a8a5ca93227947f70eeff5202a293", pages: 2}
 expected_outcome: approved
 reviewed_by_human: false

@@ -79,10 +79,13 @@ class Store:
 
     # Reviews
 
-    async def add_review(self, project_id: str, submittal_id: str, section: str | None, title: str) -> str:
+    async def add_review(
+        self, project_id: str, submittal_id: str, section: str | None, title: str, *, named_product: bool = False
+    ) -> str:
         row = await self._one(
-            "INSERT INTO reviews (project_id, submittal_id, section_asked, title) VALUES (%s, %s, %s, %s) RETURNING id",
-            project_id, submittal_id, section, title,
+            "INSERT INTO reviews (project_id, submittal_id, section_asked, title, named_product) "
+            "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+            project_id, submittal_id, section, title, named_product,
         )  # fmt: skip
         return str(row["id"])
 

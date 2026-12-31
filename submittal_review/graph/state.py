@@ -24,6 +24,7 @@ class Review(TypedDict, total=False):
     drawings_path: str | None
     section: str | None  # as given by the person, if they gave one
     stated_product: str  # what the sender calls it, if they said
+    named_product: bool  # a person says it is the exact product the project names. Only the outcome rules see this
     options: Options
 
     section_info: dict[str, Any]  # number, title, first and last page

@@ -5,7 +5,7 @@ by clause. This tool does the first pass. It reads the project manual, the drawi
 product requirement **met**, **not met** or **can't verify**, shows the page behind each mark, and drafts one of four
 outcomes. A person decides. It never sends anything.
 
-**[Try the recorded demo](https://submittal-review-agent.netlify.app)**: eight finished reviews of a made-up library. No sign-up, no key.
+**[Try the recorded demo](https://submittal-review-agent.netlify.app)**: 14 finished reviews in two made-up projects. No sign-up, no key.
 
 ![The review screen](docs/images/review.png)
 
@@ -116,7 +116,8 @@ beside recall, because the benchmark does not punish false alarms and a reviewer
 - **It reads clauses literally.** A spec asks for an ASME Section VIII stamp on a water heater, the sheet shows the HLW
   stamp such heaters normally carry, and the tool says "not met". An engineer would usually accept it.
 - **It cannot know what the drawings schedule** unless the drawings step is on. A clause such as "as scheduled" ends as
-  "can't verify".
+  "can't verify". When you know the product is the exact one the drawings name, tick that box as you upload it: what its
+  sheet leaves out is then listed for you to confirm, and does not send it back. The scores above were measured without it.
 - **It checks one product against one spec section.** Requirements in Division 01, addenda and other sections are not
   read, and neither are samples, test reports or anything that is not in the submitted PDF.
 - **Scanned pages** are read from their image, 20 at most. In a submittal, pages past that are named as not read. A spec

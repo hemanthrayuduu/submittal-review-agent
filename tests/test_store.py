@@ -106,3 +106,12 @@ async def test_odd_searches_do_no_harm(indexed, text):
     search, document = indexed
     await search.query(document, text)
     assert (await search.query(document, "CX-110"))[0].page == 2
+
+
+async def test_a_database_from_before_the_tick_keeps_its_reviews(store, pool, make_pdf, db_settings):
+    _, review = await new_review(store, make_pdf)
+    async with pool.connection() as db:
+        await db.execute("ALTER TABLE reviews DROP COLUMN named_product")
+    async with database(db_settings):  # what happens at every start
+        pass
+    assert (await store.review(review))["named_product"] is False

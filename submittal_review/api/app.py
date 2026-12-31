@@ -198,11 +198,16 @@ def create_app(given: Settings | None = None, *, provider=None, embedder: Embedd
 
     @app.post("/api/projects/{id}/reviews", status_code=201)
     async def add_review(
-        id: str, submittal: Annotated[UploadFile, File()], section: Annotated[str, Form(max_length=40)] = ""
+        id: str,
+        submittal: Annotated[UploadFile, File()],
+        section: Annotated[str, Form(max_length=40)] = "",
+        named_product: Annotated[bool, Form()] = False,
     ) -> dict:
         await shared.project(id)
         document = await shared.upload(id, "submittal", submittal)
-        review = await shared.store.add_review(id, document["id"], section.strip() or None, document["name"])
+        review = await shared.store.add_review(
+            id, document["id"], section.strip() or None, document["name"], named_product=named_product
+        )
         shared.runs.start(review)
         return {"id": review}
 

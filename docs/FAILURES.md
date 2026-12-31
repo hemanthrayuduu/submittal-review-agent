@@ -28,6 +28,17 @@ Two habits cause most of this:
 - **It wants every value on the sheet.** Long sections ask for things a data sheet never states. One missing key rating is
   enough to send a product back.
 
+## Changed since that run
+
+**A box to tick: "This is the exact product named on the drawings".** The Lochinvar water heater below is the model in the
+drawing schedule, and it was sent back for three details its sheet does not mention. When a person ticks the box, details
+like that are listed to confirm and do not send the product back. A failed requirement, a wrong document, or a point the
+tool itself doubts still does, and nobody can confirm an approval before answering each open point.
+
+Only the outcome rules changed, so this was tried on the saved answers of the run above, without asking a model again:
+15 of 20 right in place of 14, and still no bad product approved. Ticking the box by mistake on all ten bad products let none
+through. That is one case, on the set used for tuning. It is not a new score, and the tables still show the measured run.
+
 ## The six practice misses
 
 | Case | Should be | Tool said | Why |

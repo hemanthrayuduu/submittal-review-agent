@@ -7,7 +7,7 @@ import pymupdf
 import pytest
 from fastapi.testclient import TestClient
 from helpers import write_pdf
-from test_graph import GOOD, SHEET, SPEC, clause_of, script
+from test_graph import GOOD, SHEET, SPEC, clause_of, met, script
 
 from submittal_review.api.app import clean_name, create_app
 from submittal_review.llm import ModelError
@@ -91,6 +91,19 @@ def test_from_upload_to_letter(serve, files):
     done = client.get(f"/api/reviews/{review}").json()
     assert done["verdict"]["reviewer"] == "R. Lee" and done["verdict"]["decided_at"]
     assert client.get("/api/projects").json()[0]["reviews"][0]["outcome"] == "revise_and_resubmit"
+
+
+@pytest.mark.parametrize(("ticked", "outcome"), [({"named_product": "true"}, "approved"), ({}, "revise_and_resubmit")])
+def test_the_tick_for_the_named_product_reaches_the_rules(serve, files, ticked, outcome):
+    client = serve(script({"2.02.B": met("", status="CANNOT_VERIFY")}))
+    project = new_project(client, files)
+    sent = {"data": {"section": "08 51 13"} | ticked, "files": {"submittal": ("sheet.pdf", files[1])}}
+    review = client.post(f"/api/projects/{project}/reviews", **sent).json()["id"]
+    assert wait(client, review, "waiting")["draft"]["outcome"] == outcome
+    approve = {"outcome": "approved", "reviewer": "R. Lee", "actions": []}
+    assert client.post(f"/api/reviews/{review}/decision", json=approve).status_code == 409
+    answered = {"requirement_id": "2.02.B", "action": "edit", "status": "MET", "reason": "On the drawings, sheet A6."}
+    assert client.post(f"/api/reviews/{review}/decision", json=approve | {"actions": [answered]}).status_code == 200
 
 
 def test_a_decision_is_taken_once_and_only_when_the_review_waits_for_it(serve, files):

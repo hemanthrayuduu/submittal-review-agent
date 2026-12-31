@@ -341,6 +341,14 @@ async def test_the_wrong_kind_of_document_is_sent_back(review):
     assert state["decision"]["outcome"] == "revise_and_resubmit" and "installation guide" in state["decision"]["rule"]
 
 
+@pytest.mark.parametrize(("named", "outcome"), [(True, "approved"), (False, "revise_and_resubmit")])
+async def test_the_person_can_say_it_is_the_product_named_on_the_drawings(review, named, outcome):
+    silent = script({"2.02.B": met("", status="CANNOT_VERIFY")})
+    state = await review.run(silent, named_product=named)
+    assert state["decision"]["outcome"] == outcome
+    assert not any("named on the drawings" in r.prompt for r in silent.asked)  # it is no hint to the models
+
+
 async def test_a_section_the_spec_does_not_have_is_an_error_with_a_plain_message(review):
     with pytest.raises(CannotReview, match="no section 09 99 99"):
         await review.run(script(), section="099999")

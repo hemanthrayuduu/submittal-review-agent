@@ -49,6 +49,13 @@ export function NewReviewScreen({ projectId }: { projectId: string }) {
           <span className="hint">The contractor&rsquo;s PDF for one product.</span>
         </label>
 
+        <label className="tick">
+          <input type="checkbox" name="named_product" value="true" />
+          <span>This is the exact product named on the drawings
+            <span className="hint small">A schedule in the spec counts too. Details missing from the data sheet are then listed for you to confirm, instead of sending it back. A failed requirement still rejects it.</span>
+          </span>
+        </label>
+
         <fieldset className="field-set">
           <legend>Spec section</legend>
           {chosen ? (

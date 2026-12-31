@@ -15,6 +15,15 @@ def test_twenty_cases_five_per_outcome(tmp_path):
     assert set(Counter(c.expected_outcome for c in cases).values()) == {5}
 
 
+def test_the_product_the_project_names_is_ticked_whatever_the_answer_should_be(tmp_path):
+    ticked = {c.id: c.expected_outcome.value for c in practice.load(tmp_path) if c.named_product}
+    assert ticked == {
+        "sedgwick-heater-approved": "approved",
+        "snellville-lavatory-approved": "approved",
+        "snellville-lavatory-resubmit": "revise_and_resubmit",
+    }
+
+
 def test_a_perfect_answer_gets_a_perfect_score(tmp_path):
     cases = practice.load(tmp_path)
     results = [

@@ -47,6 +47,7 @@ id: austin-ceiling-approved         # <project>-<product word>-<approved|noted|r
 project: austin-library
 section: "09 51 23"
 product: "Armstrong Ultima 1912"    # the exact model being submitted
+named_product: true                 # only when a schedule or the drawings name this exact model. Say where. An input, not an answer
 submittal: {url: "https://...", sha256: "...", pages: 4}
 expected_outcome: approved          # approved | approved_as_noted | revise_and_resubmit | rejected
 reviewed_by_human: false            # true once a person has opened both PDFs and agrees with this file

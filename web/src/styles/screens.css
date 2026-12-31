@@ -29,6 +29,9 @@ kbd { font: 600 0.75rem var(--sans); border: 1px solid var(--line-strong); borde
 
 /* Forms */
 .form { padding: 22px; }
+.tick { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; font-weight: 600; cursor: pointer; }
+.tick input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.tick .hint { display: block; font-weight: 400; color: var(--muted); }
 .field-set { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
 .field-set legend { font-weight: 600; font-size: 0.92rem; padding: 0; margin-bottom: 6px; }
 .section-list { max-height: 260px; overflow: auto; border: 1.5px solid var(--line); border-radius: var(--radius); }

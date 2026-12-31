@@ -52,6 +52,7 @@ def load(cache: Path, groups: list[str] | None = None) -> list[Case]:
                     drawings=_file(cache, drawings) if drawings else None,
                     section=case["section"],
                     product=case["product"],
+                    named_product=case.get("named_product", False),
                     expected_outcome=case["expected_outcome"],
                     expected_findings=expected,
                     requirement_clauses=clauses,

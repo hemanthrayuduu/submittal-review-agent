@@ -1,4 +1,5 @@
 import pymupdf
+import pytest
 
 from submittal_review import library
 from submittal_review.evals.metrics import match
@@ -38,6 +39,14 @@ def test_the_letter_holds_what_was_approved_and_nothing_else():
     assert "Dismissed by the reviewer" not in text and "Not in this contract" not in text
     assert "A small gap" not in text and "No gauge is given" in text
     assert "Rejected" in text and "Reviewed by R. Lee" in text
+
+
+@pytest.mark.parametrize("outcome", ["approved", "approved_as_noted", "revise_and_resubmit", "rejected"])
+def test_every_letter_says_that_ai_was_used_and_who_decided(outcome):
+    text = letter(verdict(outcome))
+    assert text.endswith(
+        "An AI tool drafted the findings in this review. The person named below made the decision.\n\nReviewed by R. Lee\n"
+    )
 
 
 def test_an_edited_reason_replaces_the_models_words():

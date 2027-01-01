@@ -10,7 +10,7 @@ outcomes. A person decides. It never sends anything.
 ![The review screen](docs/images/review.png)
 
 > A portfolio project, not a product. It has not been checked by a licensed professional, it has no login, and its
-> answers are drafts.
+> answers are drafts. [Responsible use](docs/RESPONSIBLE_USE.md) says what the AI does, where files go and what is missing.
 
 ## What it scores
 

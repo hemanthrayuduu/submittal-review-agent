@@ -45,6 +45,7 @@ def draft_letter(*, project: str, section: str, product: str, outcome: Outcome, 
             lines += [f"## {heading}", "", *(_item(f) for f in chosen), ""]
     lines += ["This review covers conformance with the contract documents only. The contractor remains responsible for "
               "dimensions, quantities and coordination with other trades.", "",
+              "An AI tool drafted the findings in this review. The person named below made the decision.", "",
               f"Reviewed by {_line(reviewer)}"]  # fmt: skip
     return "\n".join(lines) + "\n"
 

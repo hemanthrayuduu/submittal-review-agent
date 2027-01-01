@@ -63,6 +63,10 @@ class Store:
         )
         return {r["kind"]: r for r in rows}
 
+    async def all_documents(self, project_id: str) -> list[dict]:
+        """Every file ever uploaded to the project, replaced ones and submittals too."""
+        return await self._all("SELECT * FROM documents WHERE project_id = %s", project_id)
+
     # Projects
 
     async def add_project(self, name: str) -> str:
@@ -75,7 +79,12 @@ class Store:
         return await self._one("SELECT * FROM projects WHERE id = %s", id) if is_id(id) else None
 
     async def delete_project(self, id: str) -> None:
+        """The project and everything in it. A file that another project uses too is kept."""
+        files = [r["sha256"] for r in await self.all_documents(id)]
         await self._do("DELETE FROM projects WHERE id = %s", id)
+        used = {r["sha256"] for r in await self._all("SELECT sha256 FROM documents WHERE sha256 = ANY(%s)", files)}
+        for sha in set(files) - used:
+            self.path(sha).unlink(missing_ok=True)
 
     # Reviews
 

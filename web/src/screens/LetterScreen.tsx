@@ -58,7 +58,7 @@ export function LetterScreen({ review }: { review: Review }) {
             : <a className="btn primary" href={letterPdfUrl(review.id)} download>Download PDF</a>)}
         </div>
       </div>
-      <p className="notice">This is a draft. The tool never sends it. Edit it, download it and send it yourself.</p>
+      <p className="notice">AI drafted the findings in this letter, so read it before you use it. The tool never sends it: edit it, download it and send it yourself.</p>
       {!v && <ErrorBox title="No letter yet" message="The letter is written once a person has decided. Open the review and confirm an outcome first." />}
       {v && value.state === "loading" && <Loading what="Loading the letter" />}
       {v && value.state === "error" && <ErrorBox title="Could not load the letter" message={value.message} onRetry={reload} />}

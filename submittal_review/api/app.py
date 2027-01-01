@@ -111,6 +111,17 @@ class App:
             lambda t: t.cancelled() or t.exception() and log.error("reading failed", exc_info=t.exception())
         )
 
+    async def erase(self, project_id: str) -> None:
+        """The project, its reviews and letters, its files, and whatever is still working on them."""
+        ids = [str(d["id"]) for d in await self.store.all_documents(project_id)]
+        reading = [task for id in ids if (task := self._reading.pop(id, None))]
+        for task in reading:
+            task.cancel()
+        await asyncio.gather(*reading, return_exceptions=True)
+        for review in await self.store.reviews(project_id):
+            await self.runs.forget(str(review["id"]))
+        await self.store.delete_project(project_id)
+
     async def sections(self, project_id: str) -> list[dict]:
         spec = (await self.store.documents(project_id))["spec"]
         if spec["sections"] is None and (task := self._reading.get(str(spec["id"]))):
@@ -183,13 +194,19 @@ def create_app(given: Settings | None = None, *, provider=None, embedder: Embedd
             if drawings and drawings.filename:
                 await shared.upload(id, "drawings", drawings)
         except BaseException:
-            await shared.store.delete_project(id)  # half a project is of no use to anyone
+            await shared.erase(id)  # half a project is of no use to anyone
             raise
         return await shared.project(id)
 
     @app.get("/api/projects/{id}")
     async def one_project(id: str) -> dict:
         return await shared.project(id)
+
+    @app.delete("/api/projects/{id}")
+    async def delete_project(id: str) -> dict:
+        await shared.project(id)
+        await shared.erase(id)
+        return {"status": "deleted"}
 
     @app.get("/api/projects/{id}/sections")
     async def sections(id: str) -> list[dict]:

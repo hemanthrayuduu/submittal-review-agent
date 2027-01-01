@@ -14,7 +14,7 @@ export function Shell({ route, children }: { route: string[]; children: ReactNod
           <a href={href("evals")} aria-current={area === "evals" ? "page" : undefined}>Scores</a>
         </nav>
         <span className="spacer" />
-        {DEMO ? <DemoBar /> : <span className="promise">Everything here is a draft until a person approves it. Nothing is sent.</span>}
+        {DEMO ? <DemoBar /> : <span className="promise">AI writes the drafts and a person decides. Nothing is sent.</span>}
       </header>
       <main id="main">{children}</main>
     </>

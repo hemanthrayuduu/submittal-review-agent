@@ -90,6 +90,8 @@ table.evals .set-row th { background: var(--sunk); color: var(--ink); font-size:
 .meter-dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
 .missed { margin: 0; padding-left: 1.2em; }
 .missed li { margin-bottom: 4px; }
+.delete-project { margin-top: 32px; max-width: 640px; }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
 .page.narrow h1 { margin-bottom: 12px; }
 .letter-preview p { white-space: pre-line; }
 @media print {

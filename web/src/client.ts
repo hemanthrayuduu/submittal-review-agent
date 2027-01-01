@@ -51,6 +51,7 @@ const json = (method: string, data: unknown): RequestInit => ({
 
 export const getProjects = () => request<Project[]>("/projects");
 export const getProject = (id: string) => request<Project>(`/projects/${encodeURIComponent(id)}`);
+export const deleteProject = (id: string) => request<{ status: string }>(`/projects/${encodeURIComponent(id)}`, { method: "DELETE" });
 export const getSections = (id: string) => request<Section[]>(`/projects/${encodeURIComponent(id)}/sections`);
 export const createProject = (form: FormData) => request<Project>("/projects", { method: "POST", body: form });
 export const createReview = (projectId: string, form: FormData) =>

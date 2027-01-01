@@ -1,4 +1,5 @@
 import { DEMO, HOME, getProject } from "../client";
+import { DeleteProject } from "../components/DeleteProject";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useAsync } from "../components/useAsync";
 import { ReviewRow, isOpen } from "../components/ReviewRow";
@@ -30,6 +31,7 @@ export function ProjectScreen({ id }: { id: string }) {
       )}
       {open.length > 0 && (<section className="stack"><h2>Open ({open.length})</h2><ul className="plain panel review-list roomy">{open.map((r) => <ReviewRow key={r.id} review={r} />)}</ul></section>)}
       {done.length > 0 && (<section className="stack spaced"><h2>Finished ({done.length})</h2><ul className="plain panel review-list roomy">{done.map((r) => <ReviewRow key={r.id} review={r} />)}</ul></section>)}
+      {!DEMO && <DeleteProject project={p} />}
     </div>
   );
 }

@@ -31,6 +31,7 @@ export function draftLetter(about: About, findings: Finding[], verdict: Verdict)
   }
   lines.push(
     "This review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.",
+    "", "An AI tool drafted the findings in this review. The person named below made the decision.",
     "", `Reviewed by ${line(verdict.reviewer)}`,
   );
   return lines.join("\n") + "\n";

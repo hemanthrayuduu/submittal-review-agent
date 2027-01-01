@@ -6,6 +6,7 @@ import time
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from datetime import date
+from pathlib import Path
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.types import Command
@@ -64,6 +65,17 @@ class Runs:
         task.cancel()
         await asyncio.wait([task])
 
+    async def forget(self, review_id: str) -> None:
+        """Stop the review if it runs, and remove what is kept of it outside the store."""
+        if task := self._tasks.pop(review_id, None):
+            task.cancel()
+            await asyncio.wait([task])
+        await self._saver.adelete_thread(review_id)
+        self._call_log(review_id).unlink(missing_ok=True)
+
+    def _call_log(self, review_id: str) -> Path:
+        return self._settings.data_dir / "calls" / f"{review_id}.jsonl"
+
     async def _run(self, review_id: str) -> None:
         """Every way this can end leaves the review in a state a person can act on."""
         began = time.monotonic()
@@ -73,7 +85,7 @@ class Runs:
             record = await self._store.review(review_id)
             models = Models(
                 self._settings, provider=self._provider, gate=self._slots, spent=record["cost"], calls=record["calls"],
-                log=self._settings.data_dir / "calls" / f"{review_id}.jsonl",
+                log=self._call_log(review_id),
             )  # fmt: skip
             graph, config = self._graph(models, review_id)
             saved = await graph.aget_state(config)
@@ -146,7 +158,8 @@ class Runs:
                 yield event
             if events:
                 continue
-            if (await self._store.review(review_id))["status"] != "running":
+            record = await self._store.review(review_id)
+            if record is None or record["status"] != "running":  # None when its project was deleted meanwhile
                 return
             try:
                 await asyncio.wait_for(news.wait(), 8)

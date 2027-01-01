@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { AiNote } from "../components/AiNote";
 import { createProject } from "../client";
 import { go, href } from "../router";
 
@@ -43,6 +44,7 @@ export function NewProjectScreen() {
           <input type="file" name="drawings" accept="application/pdf,.pdf" />
           <span className="hint">Used only where a requirement refers to the drawings.</span>
         </label>
+        <AiNote />
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="row">
           <button className="btn primary" disabled={busy}>{busy ? "Uploading, this can take a minute" : "Create project"}</button>

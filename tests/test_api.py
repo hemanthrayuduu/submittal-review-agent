@@ -235,6 +235,58 @@ def test_a_file_name_is_only_ever_shown(given, shown):
     assert clean_name(given) == shown
 
 
+def left_over(database_url, review) -> list[str]:
+    """The tables that still know this review."""
+    with psycopg.connect(database_url) as db:
+        tables = {"reviews": "id", "events": "review_id", "corrections": "review_id", "checkpoints": "thread_id",
+                  "checkpoint_blobs": "thread_id", "checkpoint_writes": "thread_id"}  # fmt: skip
+        return [
+            t for t, c in tables.items() if db.execute(f"SELECT 1 FROM {t} WHERE {c}::text = %s", [review]).fetchone()
+        ]
+
+
+def test_deleting_a_project_leaves_nothing_of_it_behind(serve, files, tmp_path, database_url):
+    client, stored = serve(), tmp_path / "data" / "files"
+    gone, stays = new_project(client, files, "Old"), new_project(client, files, "Same spec")
+    review = new_review(client, gone, files)
+    wait(client, review, "waiting")
+    dismissed = {"requirement_id": "2.02.B", "action": "dismiss", "reason": "Not needed."}
+    verdict = {"outcome": "rejected", "reviewer": "R. Lee", "actions": [dismissed]}
+    assert client.post(f"/api/reviews/{review}/decision", json=verdict).status_code == 200
+    assert len(left_over(database_url, review)) == 6 and len(list(stored.iterdir())) == 2
+    assert (tmp_path / "data" / "calls" / f"{review}.jsonl").exists()
+
+    assert client.delete(f"/api/projects/{gone}").json() == {"status": "deleted"}
+    assert client.get(f"/api/projects/{gone}").status_code == client.get(f"/api/reviews/{review}").status_code == 404
+    assert left_over(database_url, review) == [] and not (tmp_path / "data" / "calls" / f"{review}.jsonl").exists()
+    assert [p["id"] for p in client.get("/api/projects").json()] == [stays]
+    assert len(list(stored.iterdir())) == 1  # the spec, because the other project has the same one
+    wait(client, new_review(client, stays, files), "waiting")
+
+    assert client.delete(f"/api/projects/{stays}").status_code == 200 and not list(stored.iterdir())
+    assert client.delete(f"/api/projects/{stays}").status_code == 404
+
+
+def test_deleting_stops_a_review_that_is_still_running(serve, files, tmp_path, database_url):
+    client = serve(slow_script(threading.Event()))
+    project = new_project(client, files)
+    review = new_review(client, project, files)
+    for _ in range(300):
+        if len(checked(client, review)) == 4:
+            break
+        time.sleep(0.02)
+    assert client.delete(f"/api/projects/{project}").status_code == 200
+    time.sleep(0.1)  # long enough for a check that was not stopped to write something
+    assert left_over(database_url, review) == [] and not list((tmp_path / "data" / "files").iterdir())
+
+
+def test_a_bad_drawing_set_does_not_leave_the_spec_behind(serve, files, tmp_path):
+    client = serve()
+    sent = {"spec": ("a.pdf", files[0]), "drawings": ("b.pdf", b"hello")}
+    assert client.post("/api/projects", data={"name": "x"}, files=sent).status_code == 422
+    assert client.get("/api/projects").json() == [] and not list((tmp_path / "data" / "files").iterdir())
+
+
 def test_unknown_things_are_a_plain_404(serve, files, tmp_path):
     client = serve()
     for path in (

@@ -99,7 +99,7 @@ export function ReviewScreen({ review }: { review: Review }) {
         <div>
           <div className="crumbs"><a href={href()}>{HOME}</a> / <a href={href("projects", review.project.id)}>{review.project.name}</a></div>
           <h1>{name || review.files.submittal?.name || "Submittal"}</h1>
-          <div className="muted">{review.section ? `Checked against spec section ${review.section.number} ${review.section.title}` : "Section not set"}</div>
+          <div className="muted">{review.section ? `Checked by AI against spec section ${review.section.number} ${review.section.title}` : "Section not set"}</div>
           {review.draft && !decided && (
             <details className="draft-why">
               <summary>Why the draft says {review.draft.outcome.replace(/_/g, " ")}</summary>

@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import type { Section } from "../api";
 import { createReview, getProject, getSections } from "../client";
+import { AiNote } from "../components/AiNote";
 import { ErrorBox, Loading } from "../components/States";
 import { useAsync } from "../components/useAsync";
 import { go, href } from "../router";
@@ -82,6 +83,7 @@ export function NewReviewScreen({ projectId }: { projectId: string }) {
           )}
         </fieldset>
 
+        <AiNote />
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="row">
           <button className="btn primary" disabled={busy}>{busy ? "Uploading" : chosen ? "Start review" : "Find the section and start review"}</button>

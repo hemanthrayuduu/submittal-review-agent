@@ -32,7 +32,7 @@ export default function StartScreen() {
       <header className="start-head">
         <h1>Is this the product the architect asked for?</h1>
         <p>Before a contractor installs anything, from a floor tile to a solar panel, they send its data sheet to the architect for approval. That package is called a <dfn>submittal</dfn>. Someone has to check it against the project&rsquo;s written requirements, line by line.</p>
-        <p>This tool does that first check and shows the evidence for every line. A person still decides.</p>
+        <p>This tool uses AI to do that first check, and shows the evidence for every line. AI can be wrong, so a person still decides.</p>
       </header>
       {value.state === "loading" && <Loading what="Loading the recorded reviews" />}
       {value.state === "error" && <ErrorBox title="Could not load the demo" message={value.message} onRetry={reload} />}

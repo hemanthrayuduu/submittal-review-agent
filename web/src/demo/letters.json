@@ -113,7 +113,7 @@
    "reviewer": "A. Reviewer",
    "actions": []
   },
-  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Rejected\n\nWe reviewed this submittal against the project specification. It is rejected because it does not meet the requirements below.\n\n## Requirements not met\n\n- **2.02.C, Wear layer.** The sheet says 12 mil. The spec asks for 20 mil. (spec page 4; submittal page 1)\n\n## Information needed\n\n- **2.02.E, Static load.** The sheet gives no value. (spec page 4)\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nReviewed by A. Reviewer\n"
+  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Rejected\n\nWe reviewed this submittal against the project specification. It is rejected because it does not meet the requirements below.\n\n## Requirements not met\n\n- **2.02.C, Wear layer.** The sheet says 12 mil. The spec asks for 20 mil. (spec page 4; submittal page 1)\n\n## Information needed\n\n- **2.02.E, Static load.** The sheet gives no value. (spec page 4)\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nAn AI tool drafted the findings in this review. The person named below made the decision.\n\nReviewed by A. Reviewer\n"
  },
  {
   "name": "edited and dismissed",
@@ -251,7 +251,7 @@
     }
    ]
   },
-  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Revise and resubmit\n\nWe reviewed this submittal against the project specification. Please revise it and send it again with the items below.\n\n## Requirements not met\n\n- **2.02.A, Size.** Wrong size for this room (submittal page 1)\n\n## Information needed\n\n- **2.02.E, Static load.** The sheet gives no value. (spec page 4)\n- **2.02.F, Color.** Send the color chart\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nReviewed by A. Reviewer\n"
+  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Revise and resubmit\n\nWe reviewed this submittal against the project specification. Please revise it and send it again with the items below.\n\n## Requirements not met\n\n- **2.02.A, Size.** Wrong size for this room (submittal page 1)\n\n## Information needed\n\n- **2.02.E, Static load.** The sheet gives no value. (spec page 4)\n- **2.02.F, Color.** Send the color chart\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nAn AI tool drafted the findings in this review. The person named below made the decision.\n\nReviewed by A. Reviewer\n"
  },
  {
   "name": "nothing to say",
@@ -287,7 +287,7 @@
    "reviewer": "B",
    "actions": []
   },
-  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Approved\n\nWe reviewed this submittal against the project specification and take no exception to it.\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nReviewed by B\n"
+  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Approved\n\nWe reviewed this submittal against the project specification and take no exception to it.\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nAn AI tool drafted the findings in this review. The person named below made the decision.\n\nReviewed by B\n"
  },
  {
   "name": "noted",
@@ -342,6 +342,6 @@
    "reviewer": "B",
    "actions": []
   },
-  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Approved as noted\n\nWe reviewed this submittal against the project specification. It is approved with the notes below.\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nReviewed by B\n"
+  "letter": "# Submittal review\n\n**Project:** Riverbend \\*Branch\\* Library  \n**Spec section:** 09 65 19 RESILIENT TILE FLOORING  \n**Submitted product:** Calder & Rowe Slate Line 30  \n**Date:** December 29, 2026  \n**Outcome:** Approved as noted\n\nWe reviewed this submittal against the project specification. It is approved with the notes below.\n\n## Notes\n\n- **2.01.B, Maker.** Another maker, \\[\\*comparable\\*\\] \\`item\\` \\#2\\_x. (drawings page 2)\n\nThis review covers conformance with the contract documents only. The contractor remains responsible for dimensions, quantities and coordination with other trades.\n\nAn AI tool drafted the findings in this review. The person named below made the decision.\n\nReviewed by B\n"
  }
 ]
